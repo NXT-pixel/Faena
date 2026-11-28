@@ -2,6 +2,8 @@
 
 Las reglas son **instrucciones operativas**, no conocimiento de dominio: eso vive en [`skills/`](../skills/). `PROTOCOL.md` §2 las invoca como fuente de las invariantes; este índice dice cuál aplica y cuándo leerla.
 
+> **Nota para Claude Code, Codex, Gemini CLI y OpenCode:** estos hosts ignoran el frontmatter `globs:` de Cursor. **No esperes autocarga por glob**: antes de diseñar o editar código, consulta las tablas de abajo y lee explícitamente las reglas que correspondan al stack del repositorio.
+
 ## Núcleo (las usa el flujo de un ticket)
 
 | Regla | Qué impone | Cuándo se lee |
@@ -16,8 +18,9 @@ Las reglas son **instrucciones operativas**, no conocimiento de dominio: eso viv
 
 | Regla | Cuándo se lee |
 | :--- | :--- |
-| [`angular.md`](angular.md) | Repos Angular |
-| [`dotnet.md`](dotnet.md) | Repos .NET / C# |
+| [`web.md`](web.md) | Cualquier código web/frontend (HTML, CSS/SCSS, TS/JS, React, Next.js, Angular, Vue) |
+| [`angular.md`](angular.md) | Repos Angular (combinar con `web.md` y `security/angular-security.md`) |
+| [`dotnet.md`](dotnet.md) | Repos .NET / C# (combinar con `security/csharp-security.md`) |
 | [`abp.md`](abp.md) | Proyectos sobre ABP Framework |
 | [`python-maf-azurefunctions.md`](python-maf-azurefunctions.md) | Python MAF sobre Azure Functions |
 | [`local-dev-docker.md`](local-dev-docker.md) | Levantar contenedores del repo del cliente en `Proyecto/` |
@@ -31,7 +34,7 @@ Las reglas son **instrucciones operativas**, no conocimiento de dominio: eso viv
 ## Cómo se agrega una regla
 
 1. Un `.md` en `rules/` — o en `rules/project/` si es específica de la empresa.
-2. Si aplica solo a ciertas rutas, anota el glob en el front matter (`globs:`). Documenta la intención aunque ningún host lo use todavía.
+2. Si aplica solo a ciertas rutas, anota el glob en el front matter (`globs:`). Documenta la intención aunque los hosts sin glob dependan de este índice.
 3. Añádela a la tabla de arriba. Si no está en este índice, nadie la va a leer.
 
 > Las reglas de estilo de vida breve, sin referencia desde ningún comando, son deuda: o se indexan aquí o se borran.

@@ -68,7 +68,7 @@ flowchart TD
    - Lee `<context_dir>/tech-context.md` y `<rules_dir>/company-standards.md` (si existe).
    - Inspecciona `<proyecto_dir>/` en disco (no con `git status` ni búsquedas que respeten `.gitignore`) para determinar el repositorio afectado (ej. `<proyecto_dir>/growthhacking.PrototypeZero/`) y obtén su rama actual con `git -C <proyecto_dir>/<repo> branch --show-current`. Si hay varios repositorios candidatos y el ticket no permite elegir uno con certeza, activa el **Circuit Breaker** (caso 4) antes de escribir nada.
    - Aplica la **Política Git del modo autónomo** (abajo): rama de trabajo y commit base. La rama resultante es la que se anota en `**Branch**:`.
-   - Consulta `rules/skills-routing.md` y `skills/README.md` para identificar las skills requeridas.
+   - Consulta `rules/README.md` (para cargar reglas de stack como `rules/web.md`, `rules/angular.md`, `rules/dotnet.md` — obligatorio en hosts que ignoran `globs:`), `rules/skills-routing.md` y `skills/README.md` para identificar las reglas y skills requeridas.
 2. **Generación de carpeta y diseño**:
    - Extrae un slug descriptivo en minúsculas (ej. `<tasks_dir>/task-recuperacion-carrito/`).
    - Crea `<tasks_dir>/task-<nombre>/design-<nombre>.md` siguiendo la estructura estándar de `commands/1-ticket.md`, incluyendo los metadatos de cabecera para sincronización con el dashboard:
@@ -111,10 +111,10 @@ flowchart TD
 2. **Generación del `README.md` del ticket (`<tasks_dir>/task-<nombre>/README.md`)**:
    - Cabecera con `**Location**: \`<proyecto_dir>/<repo>/\`` y `**Branch**: \`<rama-git-actual>\`` (el dashboard lee estos campos).
    - Tabla general de tareas con las columnas de la plantilla (`| Task | Name | Phase | Size | Est. Hours | Dependencies | Agent |`) y agentes que existan en `agents/coding/`.
-   - **Quality Gates obligatorios** (comandos reales verificados para el repo en `<proyecto_dir>/<repo>/`):
-     - `verify:quick`: comando de test aislado de la feature.
-     - `verify`: suite de pruebas del componente afectado.
-     - `verify:full`: build completo + suite de tests.
+   - **Quality Gates obligatorios** (comandos reales verificados en `<proyecto_dir>/<repo>/`; en repos web/frontend incluir `typecheck`, `lint`, `build` y `e2e`/a11y cuando existan en `package.json`):
+     - `verify:quick`: comando de test aislado de la feature (+ `typecheck` si es rápido).
+     - `verify`: suite de pruebas del componente afectado (+ `lint` en frontend).
+     - `verify:full`: `typecheck` + `lint` + build completo + suite de tests (+ `e2e` si aplica).
    - **Progress Tracking**: Checklist con checkboxes en blanco `- [ ]` para cada tarea.
 3. **Transición**: Pasa inmediatamente a la **Fase 4** sin esperar input del usuario.
 
@@ -195,9 +195,9 @@ Una vez marcadas todas las tareas `[x]` en el `README.md`:
 2. **Verificación de Identidad Git**:
    - Comprobar `git config --local user.email` dentro de `<proyecto_dir>/<repo>/` contra el correo corporativo indicado en `<context_dir>/team-context.md`, porque la persona hará el commit y el push desde esa misma configuración.
    - Si falta, configurarlo con `git config --local`.
-3. **Auditoría de Seguridad**:
-   - Inspeccionar `git diff <Base Commit>` (incluye archivos nuevos: revisa también `git status --porcelain`) contra `rules/security/security.md` y con la perspectiva de `agents/coding/security-reviewer.md`. Las correcciones se dejan en el árbol de trabajo, igual que el resto del cambio.
-   - Verificar: sin secretos quemados, sin SQL injection, sin bypass de autorizaciones, sin prints de depuración.
+3. **Auditoría de Código y Seguridad**:
+   - Inspeccionar `git diff <Base Commit>` (incluye archivos nuevos: revisa también `git status --porcelain`) contra `rules/code-review/code-review.md`, `rules/security/security.md` y con la perspectiva de `agents/coding/security-reviewer.md` (más `agents/coding/typescript-reviewer.md` o `agents/coding/csharp-reviewer.md` según el stack). Las correcciones se dejan en el árbol de trabajo, igual que el resto del cambio.
+   - Verificar: sin secretos quemados, sin SQL injection, sin XSS (`innerHTML`/`dangerouslySetInnerHTML`/`bypassSecurityTrust*`), sin bypass de autorizaciones, sin `any`/`@ts-ignore`, sin prints de depuración, y cumplimiento de a11y/estados UI si hubo cambios web.
 4. **Memoria y Aprendizaje**:
    - Registrar cualquier convención, trampa resuelta o ajuste técnico en `<context_dir>/learnings.md`.
 5. **Reporte Consolidado al Usuario**:

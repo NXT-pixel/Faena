@@ -46,18 +46,18 @@ A GREEN file never starts before its RED file has failed **for the expected reas
 ### X.3 - VERIFY (quality gate)
 
 - Run the `verify` gate; run `verify:full` for the final task or before an integration handoff.
-- For frontend work also run the build/lint the README specifies (e.g. `yarn build`, `ng build`).
+- For web/frontend work, deterministic checks defined by the repo (`typecheck` / `tsc --noEmit`, `lint`, `stylelint`, `build`, and `e2e`/a11y smoke when configured) are part of the gate — never treat prose rules as a substitute for running the repo's linters and typechecker.
 - Only then mark the task complete.
 
 ## Quality Gates Are Project-Defined, Never Assumed
 
-Faena projects differ (.NET/ABP, Angular, Node, Python). The commands always come from the ticket folder's `README.md`, in the **Quality Gates** section:
+Faena projects differ (.NET/ABP, Angular, React/Next.js, Node, Python). The commands always come from the ticket folder's `README.md`, in the **Quality Gates** section:
 
-| Gate | Intent | Example (ABP / .NET) |
-| :--- | :--- | :--- |
-| `verify:quick` | targeted tests for the feature | `dotnet test services/core/<Service>.Tests --filter "FullyQualifiedName~Feature"` |
-| `verify` | full suite of the affected service | `dotnet test services/core/<Service>.Tests` |
-| `verify:full` | build + full suite (final integration) | `dotnet build services/core/<Service> && dotnet test services/core/<Service>.Tests` |
+| Gate | Intent | Example (ABP / .NET) | Example (Web / Frontend) |
+| :--- | :--- | :--- | :--- |
+| `verify:quick` | targeted tests + typecheck for the feature | `dotnet test services/core/<Service>.Tests --filter "FullyQualifiedName~Feature"` | `npx jest <path>` / `npm run typecheck` (if defined) |
+| `verify` | full suite + linter of the affected module | `dotnet test services/core/<Service>.Tests` | `npm test && npm run lint` (if defined) |
+| `verify:full` | typecheck + lint + build + full suite (+ E2E if configured) | `dotnet build services/core/<Service> && dotnet test services/core/<Service>.Tests` | `npm run typecheck && npm run lint && npm run build && npm test` |
 
 Rules:
 

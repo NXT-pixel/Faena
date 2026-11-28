@@ -22,7 +22,12 @@ Estas reglas aplican a todos los repositorios dentro del directorio `Proyecto/`.
 - Nunca silenciar excepciones con bloques `try/catch` vacíos.
 - No imprimir credenciales ni datos sensibles en logs.
 
-## 4. Identidad Git Corporativa (Pre-Commit Gate)
+## 4. Estándares Frontend / Web (Design System y UI)
+- **Librería UI única:** cada repositorio frontend debe declarar una única librería/sistema de diseño en `tasks/context/tech-context.md` (ej. Angular Material, PrimeNG, Tailwind + shadcn). Prohibido introducir una segunda librería de componentes.
+- **Reutilización y tokens:** usa los componentes compartidos del repo (ej. `shared/ui/`) y sus design tokens antes de crear primitives nuevas o valores CSS ad-hoc.
+- **Contratos y estados UI:** centraliza las llamadas HTTP, el manejo global de errores/notificaciones y la validación de formularios en servicios/interceptores compartidos. Toda vista asíncrona debe implementar estados `loading`, `empty` y `error`.
+
+## 5. Identidad Git Corporativa (Pre-Commit Gate)
 - **PROHIBIDO hacer commit o push con cuentas personales** (ej. `@gmail.com`, cuentas personales de GitHub).
 - **Verificación Obligatoria de Identidad Git**:
   Antes de ejecutar `git commit` o `git push` en cualquier repositorio dentro de `Proyecto/<repo>`, el agente DEBE verificar la configuración local del repositorio:

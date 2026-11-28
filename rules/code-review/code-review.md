@@ -59,16 +59,15 @@ Before marking code complete:
 
 ## Agent Usage
 
-Use these agents for code review:
+Use these agents from `agents/coding/` for code review:
 
 | Agent | Purpose |
 |-------|---------|
 | **code-reviewer** | General code quality, patterns, best practices |
 | **security-reviewer** | Security vulnerabilities, OWASP Top 10 |
-| **typescript-reviewer** | TypeScript/JavaScript specific issues |
-| **python-reviewer** | Python specific issues |
-| **go-reviewer** | Go specific issues |
-| **rust-reviewer** | Rust specific issues |
+| **typescript-reviewer** | TypeScript/JavaScript, Angular, React/Next.js, and web security issues |
+| **csharp-reviewer** | .NET / C# / ASP.NET Core specific issues |
+| **database-reviewer** | SQL, EF Core, CosmosDB, and query performance issues |
 
 ## Review Workflow
 
@@ -108,6 +107,14 @@ Use these agents for code review:
 - Unbounded queries - add constraints
 - Missing caching - cache expensive operations
 
+### Web & Frontend Quality
+
+- Interactive elements use native `<button>` / `<a>` with keyboard support and visible `:focus-visible`
+- Form controls have `<label for>` and error binding (`aria-describedby` / `aria-invalid`)
+- Async views handle `loading`, `empty`, and `error` states
+- Design tokens / project UI library respected (no ad-hoc colors or mixed UI component libraries)
+- No `any`, `@ts-ignore`, uncleaned subscriptions/listeners, or unsanitized `innerHTML` / `dangerouslySetInnerHTML` / `bypassSecurityTrust*`
+
 ## Approval Criteria
 
 - **Approve**: No CRITICAL or HIGH issues
@@ -118,7 +125,8 @@ Use these agents for code review:
 
 This rule works with:
 
-- [testing.md](testing.md) - Test coverage requirements
-- [security.md](security.md) - Security checklist
-- [git-workflow.md](git-workflow.md) - Commit standards
-- [agents.md](agents.md) - Agent delegation
+- [`process-task-list.md`](../process-task-list.md) - TDD discipline and quality gates
+- [`web.md`](../web.md) - Cross-framework web & frontend standards
+- [`security.md`](../security/security.md) - Security checklist
+- [`company-standards.md`](../project/company-standards.md) - Corporate standards and Git identity
+- [`PROTOCOL.md`](../../PROTOCOL.md) - Single source of truth and agent roster

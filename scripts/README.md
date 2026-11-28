@@ -98,4 +98,11 @@ Lógica compartida entre los scripts (lectura de front matter, render del catál
 1. **Regenera** `skills/README.md` y, si cambió, lo añade al commit. Así un catálogo desactualizado no llega a CI: se repara en el camino.
 2. **Valida** el harness completo y bloquea el commit si algo está roto.
 
+## Hooks de Claude Code (`.claude/settings.json`)
+
+Si abres Faena con Claude Code, `.claude/settings.json` activa dos guardas deterministas:
+
+- `scripts/hooks/pre-bash-guard.ps1` (`PreToolUse` en `Bash`): bloquea `git commit` o `git push` dentro de `Proyecto/` o `tenants/<tenant>/Proyecto/` si falta `git config --local user.email` o si apunta a una cuenta personal.
+- `scripts/hooks/post-edit-quality.ps1` (`PostToolUse` en `Edit|Write|MultiEdit`): si editas el harness (`rules/`, `skills/`, `commands/`, `PROTOCOL.md`), actualiza `skills/README.md` y ejecuta `scripts/validate-faena.ps1`; si editas archivos web/frontend en `Proyecto/`, detecta `debugger`, `eval()`, sinks XSS sin sanitizar, claves privadas, `console.log` y `: any` / `@ts-ignore`.
+
 Actívalo una vez por clon con `git config core.hooksPath .githooks`. En CI no hay hooks: allí un catálogo desactualizado sí falla, que es exactamente lo que se quiere.

@@ -228,14 +228,16 @@ Conventions are project-defined, never assumed. There is no separate style-guide
 
 **Quality Gates**:
 
+Verify every command against real scripts/targets in `<proyecto_dir>/<repo>/` (never invent commands). For web/frontend repos, include `typecheck`, `lint`, `build`, and `e2e` when present in `package.json`:
+
 ```bash
-# verify:quick (< 5 seconds)
+# verify:quick (< 5 seconds — targeted tests + typecheck if applicable)
 [commands]
 
-# verify (< 30 seconds)
+# verify (< 30 seconds — module suite + lint)
 [commands]
 
-# verify:full (< 2 minutes)
+# verify:full (< 2 minutes — typecheck + lint + build + full suite + e2e if configured)
 [commands]
 ```
 
@@ -339,7 +341,7 @@ Read `<context_dir>/team-context.md` (`tasks/context/team-context.md` or `tenant
   - Tech stack: `<context_dir>/tech-context.md`
   - Coding standards: `<rules_dir>/company-standards.md`
   - Project structure: `<context_dir>/project-structure.md`
-- **Skills & Agents**: Reference `skills/` or ECC (`<eccPath>/skills/` from `faena.local.json`, or `https://github.com/affaan-m/ECC` if not configured).
+- **Skills & Agents**: Reference `rules/README.md` (stack rules such as `rules/web.md` or `rules/angular.md`), `skills/` or ECC (`<eccPath>/skills/` from `faena.local.json`, or `https://github.com/affaan-m/ECC` if not configured).
 - **Existing Schemas**: `[path/to/related/schemas]`
 - **Example Files**: `[path/to/examples]`
 

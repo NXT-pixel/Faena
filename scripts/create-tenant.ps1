@@ -88,13 +88,18 @@ $techContext = @"
 
 ## 1. Stack Tecnologico Principal
 - **Backend:** [Ej. .NET 8 / ASP.NET Core, Node.js, FastAPI]
-- **Frontend:** [Ej. Angular 18, React, Vue]
+- **Frontend:** [Ej. Angular 18, React, Next.js, Vue]
+- **Design System / Libreria UI:** [Ej. Angular Material, PrimeNG, Tailwind + shadcn — unica por repo]
+- **Componentes Compartidos UI:** [Ej. src/app/shared/ui o src/components/ui]
 - **Base de Datos:** [Ej. SQL Server, PostgreSQL, CosmosDB]
 - **Gestores de Paquetes:** [dotnet, npm, pnpm]
 
 ## 2. Comandos de Calidad (Quality Gates de Referencia)
+- **Typecheck:** [Ej. npx tsc --noEmit / npm run typecheck]
+- **Lint:** [Ej. npm run lint / npm run stylelint]
 - **Build:** [Ej. dotnet build / npm run build]
 - **Tests unitarios:** [Ej. dotnet test / npm test]
+- **E2E / A11y (si aplica):** [Ej. npx playwright test]
 "@
 [System.IO.File]::WriteAllText((Join-Path $contextDir 'tech-context.md'), $techContext, (New-Object System.Text.UTF8Encoding($false)))
 
@@ -153,6 +158,8 @@ Estandares de ingenieria obligatorios para el cliente \`$slug\`.
 - Convencion de ramas: \`feature/TICKET-descripcion\`
 - Cobertura de pruebas minima: Requerida en cada PR (disciplina TDD)
 - Prohibido quemar secretos o cadenas de conexion
+- Libreria UI unica y uso obligatorio de tokens/componentes compartidos (ver ``context/tech-context.md``)
+- Reglas web transversales: cumplir ``rules/web.md`` (a11y, estados loading/empty/error, sin XSS ni ``any``)
 "@
 [System.IO.File]::WriteAllText((Join-Path $rulesDir 'company-standards.md'), $standards, (New-Object System.Text.UTF8Encoding($false)))
 

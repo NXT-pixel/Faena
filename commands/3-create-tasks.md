@@ -559,6 +559,8 @@ Tasks must be completed in sequence. RED phase tasks must be completed before co
 
 ## Quality Gates
 
+<!-- Verified against real scripts in <proyecto_dir>/[repo]/ (for web repos include typecheck/lint/build/e2e when defined in package.json) -->
+
 ### verify:quick
 ```bash
 [commands]

@@ -19,7 +19,7 @@ Principio rector: **nada se implementa sin contexto leído y sin un test que fal
 | :--- | :--- | :--- |
 | `Proyecto/<repo>/` | Código fuente real del cliente. Ignorado por el git de Faena. | Siempre, para ubicar el repo afectado. |
 | `tasks/context/` | Contexto vivo: `team-context.md`, `tech-context.md`, `project-structure.md`, `learnings.md`, `progress.md`, `system-patterns.md`. | Antes de diseñar. |
-| `rules/` | Reglas y disciplina: `rules/project/` (empresa), `rules/security/`, `rules/process-task-list.md` (TDD), `rules/skills-routing.md`. | Antes de escribir código. |
+| `rules/` | Reglas y disciplina: `rules/README.md` (índice por stack), `rules/project/` (empresa), `rules/security/`, `rules/process-task-list.md` (TDD), `rules/skills-routing.md`. | Antes de diseñar y escribir código. |
 | `skills/` | Conocimiento técnico por dominio. Catálogo en `skills/README.md`. | Antes de tocar un dominio. |
 | `agents/` | Personas y roles especializados. | Al adoptar el rol de una fase. |
 | `commands/` | Procedimientos que el usuario arrastra (`@commands/...`). | Los invoca el usuario, no tú por iniciativa propia. |
@@ -46,7 +46,7 @@ Las skills (`skills/`), agentes (`agents/`), comandos (`commands/`) y reglas glo
 1. **Aislamiento del código.** El código de producción vive **solo** dentro de `Proyecto/<repo>/`. Nunca en la raíz de Faena.
    - `Proyecto/**` está en `.gitignore`. **Nunca** concluyas que `Proyecto/` está vacío a partir de `git status` o de herramientas de búsqueda que respeten gitignore: lista el disco o lee `tasks/context/project-structure.md`.
 2. **Terminal dentro del repo del cliente.** `npm test`, `dotnet test`, `pytest`, `git`… se ejecutan en `Proyecto/<repo>/`, no en la raíz del harness.
-3. **Contexto antes de código.** Antes de diseñar o implementar lee: `tasks/context/team-context.md`, `tasks/context/tech-context.md`, `rules/project/` y la skill del dominio (ver `rules/skills-routing.md`).
+3. **Contexto antes de código.** Antes de diseñar o implementar lee: `tasks/context/team-context.md`, `tasks/context/tech-context.md`, `rules/project/`, las reglas de stack aplicables desde `rules/README.md` (obligatorio en Claude Code, Codex y Gemini CLI, que ignoran `globs:`) y la skill del dominio (ver `rules/skills-routing.md`).
 4. **TDD estricto.** Ningún código de producción antes de un test que falle **por la razón correcta**. El detalle operativo (sub-tareas X.1/X.2/X.3, quality gates, prohibiciones) está en `rules/process-task-list.md`. Está prohibido debilitar, saltar o borrar tests para obtener verde.
 5. **Identidad Git corporativa.** Antes de cualquier `commit` o `push` en `Proyecto/<repo>`, verifica `git config --local user.email` contra `tasks/context/team-context.md`. Nunca uses la cuenta personal (`@gmail.com` o la cuenta con la que se creó Faena). Si falta, configúrala con `git config --local`.
 6. **Seguridad antes de entregar.** Audita el `git diff` con `rules/security/` y `agents/coding/security-reviewer.md`: secretos quemados, inyección SQL, OWASP Top 10.
@@ -79,7 +79,7 @@ El flujo puede ejecutarse en dos modalidades:
 ### Paso 2 — TRD y especificación de pruebas
 Genera `trd-<nombre>.md` (problema, alcance, diagrama Mermaid, módulos afectados en `Proyecto/<repo>/`, sección obligatoria *Team Coordination & Handoffs* con QA Handoff y DevOps Handoff) y `test-spec-<nombre>.md` (Given-When-Then, casos de éxito y de borde).
 
-Las convenciones de código **no** viven en un archivo aparte: salen de `rules/project/`, de las reglas técnicas en `rules/` y de la skill del dominio.
+Las convenciones de código **no** viven en un archivo aparte: salen de `rules/project/`, de las reglas técnicas indexadas en `rules/README.md` y de la skill del dominio.
 
 ### Paso 3 — Desglose atómico
 Genera los archivos de tarea y un `README.md` con checkboxes y la sección **Quality Gates** (los comandos reales del repo del cliente). El TRD es la fuente: no agregues, reordenes ni renombres tareas por iniciativa propia.
@@ -88,7 +88,7 @@ Genera los archivos de tarea y un `README.md` con checkboxes y la sección **Qua
 En **RED** escribes el test y demuestras en terminal que falla por la razón esperada; en **GREEN** implementas lo mínimo y corres los gates del `README.md`; en **VERIFY** corres el gate completo. Actualizas `[x]` en el archivo de tarea y en el `README.md` de la carpeta.
 
 ### Paso 5 — Review, seguridad y handoff
-Verificas identidad Git, auditas el diff, registras lecciones en `tasks/context/learnings.md` y entregas el resumen con endpoints, payloads y casos de borde para el QA.
+Verificas identidad Git, auditas el diff con `rules/code-review/code-review.md` y `rules/security/` (adoptando `typescript-reviewer.md` o `csharp-reviewer.md` cuando aplique), registras lecciones en `tasks/context/learnings.md` y entregas el resumen con endpoints, payloads y casos de borde para el QA.
 
 ---
 
@@ -113,7 +113,7 @@ El flujo obligatorio usa tres comandos, pero el repo tiene más. No los ejecutes
 ## 5. Skills y agentes
 
 - **Skills**: la regla de enrutamiento es `rules/skills-routing.md`. El catálogo es `skills/README.md` (generado). Antes de escribir código en un dominio, abre el `SKILL.md` que corresponda. Si ninguna skill aplica, dilo.
-- **Agentes**: adoptas la persona de la fase. Orquestación autónoma: `agents/design/orchestrator.md`. Arquitectura: `agents/design/software-architecture.md`, `agents/coding/dotnet-architect.md`. RED: `agents/coding/jest-tester.md`, `agents/coding/xunit-tester.md`, `agents/coding/pytest-tester.md`. GREEN: `agents/coding/angular-developer.md`, `agents/coding/aspnet-webapi-backend.md`, `agents/coding/abp-fullstack-developer.md`, `agents/coding/azure-cloud-specialist.md`. Review: `agents/coding/security-reviewer.md`, `agents/coding/code-reviewer.md`, `agents/coding/build-error-resolver.md`.
+- **Agentes**: adoptas la persona de la fase. Orquestación autónoma: `agents/design/orchestrator.md`. Arquitectura: `agents/design/software-architecture.md`, `agents/coding/dotnet-architect.md`. RED: `agents/coding/jest-tester.md`, `agents/coding/xunit-tester.md`, `agents/coding/pytest-tester.md`. GREEN: `agents/coding/angular-developer.md`, `agents/coding/aspnet-webapi-backend.md`, `agents/coding/abp-fullstack-developer.md`, `agents/coding/azure-cloud-specialist.md`. Review: `agents/coding/security-reviewer.md`, `agents/coding/code-reviewer.md`, `agents/coding/typescript-reviewer.md`, `agents/coding/csharp-reviewer.md`, `agents/coding/build-error-resolver.md`.
 
 ---
 
