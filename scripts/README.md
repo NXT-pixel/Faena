@@ -98,11 +98,15 @@ Lógica compartida entre los scripts (lectura de front matter, render del catál
 1. **Regenera** `skills/README.md` y, si cambió, lo añade al commit. Así un catálogo desactualizado no llega a CI: se repara en el camino.
 2. **Valida** el harness completo y bloquea el commit si algo está roto.
 
-## Hooks de Claude Code (`.claude/settings.json`)
+## Hooks para Claude Code, Codex CLI y Antigravity
 
-Si abres Faena con Claude Code, `.claude/settings.json` activa dos guardas deterministas:
+Las reglas de `PROTOCOL.md` aplican igual en los tres hosts; la única diferencia es cómo se disparan las guardas automáticas:
 
-- `scripts/hooks/pre-bash-guard.ps1` (`PreToolUse` en `Bash`): bloquea `git commit` o `git push` dentro de `Proyecto/` o `tenants/<tenant>/Proyecto/` si falta `git config --local user.email` o si apunta a una cuenta personal.
-- `scripts/hooks/post-edit-quality.ps1` (`PostToolUse` en `Edit|Write|MultiEdit`): si editas el harness (`rules/`, `skills/`, `commands/`, `PROTOCOL.md`), actualiza `skills/README.md` y ejecuta `scripts/validate-faena.ps1`; si editas archivos web/frontend en `Proyecto/`, detecta `debugger`, `eval()`, sinks XSS sin sanitizar, claves privadas, `console.log` y `: any` / `@ts-ignore`.
+- **Claude Code** (`.claude/settings.json`) y **Codex CLI** (`.codex/hooks.json`): comparten los mismos scripts PowerShell:
+  - `scripts/hooks/pre-bash-guard.ps1` (`PreToolUse` en `Bash`): bloquea `git commit` o `git push` dentro de `Proyecto/` o `tenants/<tenant>/Proyecto/` si falta `git config --local user.email` o si apunta a una cuenta personal.
+  - `scripts/hooks/post-edit-quality.ps1` (`PostToolUse` en `Edit|Write|MultiEdit` de Claude y `apply_patch` de Codex): si editas el harness (`rules/`, `skills/`, `commands/`, `PROTOCOL.md`), actualiza `skills/README.md` y ejecuta `scripts/validate-faena.ps1`; si editas archivos web/frontend en `Proyecto/`, detecta `debugger`, `eval()`/`new Function()`, sinks XSS sin sanitizar, claves privadas, `console.log` y `: any` / `@ts-ignore`.
+  - En **Codex CLI**, la primera vez que abras el repo debes aprobar los hooks del proyecto ejecutando `/hooks` en la CLI.
+- **Antigravity**: no ejecuta `.claude/` ni `.codex/`; sigue `GEMINI.md` + `PROTOCOL.md` (corre `.\scripts\validate.cmd` al editar el harness, verifica `git config --local user.email` antes de commitear y respeta `rules/web.md`).
+- **Todos los hosts al commitear en Faena**: `.githooks/pre-commit` valida el harness completo antes de cualquier commit.
 
 Actívalo una vez por clon con `git config core.hooksPath .githooks`. En CI no hay hooks: allí un catálogo desactualizado sí falla, que es exactamente lo que se quiere.

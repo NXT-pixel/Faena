@@ -15,5 +15,6 @@ Fuente única de verdad: [`PROTOCOL.md`](PROTOCOL.md). **Léelo completo antes d
 | :--- | :--- |
 | Flujo de 5 pasos | `PROTOCOL.md` §3 |
 | Disciplina TDD | `rules/process-task-list.md` |
+| Reglas por stack (web, Angular, .NET) | `rules/README.md` |
 | Skills por dominio | `rules/skills-routing.md` + `skills/README.md` |
 | Estándares de la empresa | `rules/project/` |

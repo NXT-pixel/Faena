@@ -20,6 +20,7 @@ No copies reglas aquí. Este archivo es un **adaptador**: si el flujo cambia, se
 | :--- | :--- |
 | Flujo, fases e invariantes | `PROTOCOL.md` |
 | Disciplina TDD (RED-GREEN-VERIFY) | `rules/process-task-list.md` |
+| Reglas por stack (web, Angular, .NET) | `rules/README.md` |
 | Qué skill usar antes de escribir código | `rules/skills-routing.md` + `skills/README.md` |
 | Estándares de la empresa | `rules/project/` |
 | Organigrama y handoffs | `tasks/context/team-context.md` |
