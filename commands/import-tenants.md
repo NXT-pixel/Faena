@@ -33,6 +33,6 @@ Cuando el usuario invoque `@commands/import-tenants.md`:
    - Si se añade `-CloneRepos`, el script intentará clonar automáticamente aquellos repositorios que cuenten con `remote_url`.
 
 3. **Resultado:**
-   - Restaura carpetas `tenants/<slug>/context/`, `rules/`, `tasks/`, `Proyecto/`.
+   - Restaura carpetas `tenants/<slug>/context/` (incluidos `adrs/` y `artifacts/`), `rules/`, `tasks/`, `Proyecto/`.
    - Activa el último tenant seleccionado en `.active-tenant`.
    - Informa al usuario que todos los tenants están listos.

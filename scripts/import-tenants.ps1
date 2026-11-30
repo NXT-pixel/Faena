@@ -94,6 +94,18 @@ foreach ($t in $data.tenants) {
         }
     }
 
+    # Artifacts (documentos sueltos de los agentes, PROTOCOL.md invariante 10)
+    $artifactsDir = Join-Path $contextDir 'artifacts'
+    New-Item -ItemType Directory -Path $artifactsDir -Force | Out-Null
+    if ($t.artifacts) {
+        foreach ($art in $t.artifacts) {
+            $artName = [System.IO.Path]::GetFileName([string]$art.filename)
+            if ($artName -and -not $artName.Contains('..') -and $artName.EndsWith('.md')) {
+                Write-FileSafe (Join-Path $artifactsDir $artName) ([string]$art.content)
+            }
+        }
+    }
+
     # Gitkeeps
     $keepTasks = Join-Path $tasksDir '.gitkeep'
     $keepProy = Join-Path $proyDir '.gitkeep'

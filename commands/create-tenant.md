@@ -24,6 +24,7 @@ Cuando el usuario invoque `@commands/create-tenant.md <nombre-tenant>`:
      ```
    - O crea directamente la estructura en `tenants/<nombre-tenant>/`:
      - `context/` (`team-context.md`, `tech-context.md`, `project-structure.md`, `learnings.md`, `progress.md`, `system-patterns.md`)
+     - `context/artifacts/` (documentos `.md` sueltos que creen los agentes, `PROTOCOL.md` §2 invariante 10)
      - `rules/` (`company-standards.md`)
      - `tasks/`
      - `Proyecto/`

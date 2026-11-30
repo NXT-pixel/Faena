@@ -17,7 +17,7 @@ if [ -d "$TENANT_DIR" ]; then
 fi
 
 echo "Inicializando tenant '$TENANT'..."
-mkdir -p "$TENANT_DIR/context" "$TENANT_DIR/rules" "$TENANT_DIR/tasks" "$TENANT_DIR/Proyecto"
+mkdir -p "$TENANT_DIR/context" "$TENANT_DIR/context/artifacts" "$TENANT_DIR/rules" "$TENANT_DIR/tasks" "$TENANT_DIR/Proyecto"
 touch "$TENANT_DIR/tasks/.gitkeep" "$TENANT_DIR/Proyecto/.gitkeep"
 
 NOW_ISO="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"

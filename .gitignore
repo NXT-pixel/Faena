@@ -71,3 +71,11 @@ tenants.local.json
 # Índice local de tickets: se regenera con .\scripts\index-tasks.cmd y difiere
 # por rama y por máquina, así que versionarlo solo produce conflictos.
 tasks/INDEX.md
+
+# Documentos sueltos que crean los agentes (PROTOCOL.md §2, invariante 10). Son
+# locales como los tenants: pueden contener informacion del cliente.
+tasks/context/artifacts/*
+!tasks/context/artifacts/.gitkeep
+
+# Salidas sueltas de sesiones de Claude (pueden contener informacion de clientes).
+Claude outputs/

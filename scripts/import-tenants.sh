@@ -83,6 +83,17 @@ for t in tenants:
             if afname and afname.endswith(".md"):
                 wf(os.path.join(adrs_dir, afname), adr.get("content"))
 
+    artifacts_dir = os.path.join(ctx, "artifacts")
+    os.makedirs(artifacts_dir, exist_ok=True)
+    artifacts = t.get("artifacts", [])
+    if isinstance(artifacts, list):
+        for art in artifacts:
+            if not isinstance(art, dict):
+                continue
+            artname = safe_name(art.get("filename"))
+            if artname and artname.endswith(".md"):
+                wf(os.path.join(artifacts_dir, artname), art.get("content"))
+
     for r in t.get("repos", []):
         rname = safe_name(r.get("name") if isinstance(r, dict) else r)
         if rname:

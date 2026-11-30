@@ -3,6 +3,7 @@
 
 import json
 import os
+import shutil
 import stat
 import sys
 import tempfile
@@ -213,6 +214,34 @@ class TestDashboardSecurityAndLogic(unittest.TestCase):
                 self.assertEqual(info["raw"], "fantasma")
             finally:
                 server.ACTIVE_TENANT_FILE, server.TENANTS_DIR = orig
+
+    def test_export_import_roundtrip_keeps_artifacts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            orig = (server.TENANTS_DIR, server.ACTIVE_TENANT_FILE, server.LOCAL_JSON_FILE)
+            server.TENANTS_DIR = root / "tenants"
+            server.ACTIVE_TENANT_FILE = root / ".active-tenant"
+            server.LOCAL_JSON_FILE = root / "tenants.local.json"
+            try:
+                art = server.TENANTS_DIR / "acme" / "context" / "artifacts"
+                art.mkdir(parents=True)
+                (art / "2026-11-26-informe.md").write_text("# Informe\n", encoding="utf-8")
+                (art / "no-markdown.txt").write_text("x", encoding="utf-8")
+                payload = server.export_tenants_payload()
+                exported = payload["tenants"][0]["artifacts"]
+                self.assertEqual([a["filename"] for a in exported], ["2026-11-26-informe.md"])
+
+                # Un nombre con traversal se descarta al importar.
+                payload["tenants"][0]["artifacts"].append({"filename": "../../evil.md", "content": "x"})
+                shutil.rmtree(server.TENANTS_DIR / "acme")
+                ok, _msg, _restored = server.import_tenants_payload(payload)
+                self.assertTrue(ok)
+                restored = server.TENANTS_DIR / "acme" / "context" / "artifacts" / "2026-11-26-informe.md"
+                self.assertEqual(restored.read_text(encoding="utf-8"), "# Informe\n")
+                self.assertFalse((root / "evil.md").exists())
+                self.assertFalse((server.TENANTS_DIR / "evil.md").exists())
+            finally:
+                server.TENANTS_DIR, server.ACTIVE_TENANT_FILE, server.LOCAL_JSON_FILE = orig
 
 
 if __name__ == "__main__":

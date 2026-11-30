@@ -596,6 +596,7 @@ def create_tenant_structure(slug, email="developer@tenant.local", tech_lead="Tec
     proyecto_dir = tenant_dir / "Proyecto"
 
     context_dir.mkdir(parents=True, exist_ok=True)
+    (context_dir / "artifacts").mkdir(parents=True, exist_ok=True)
     rules_dir.mkdir(parents=True, exist_ok=True)
     tasks_dir.mkdir(parents=True, exist_ok=True)
     proyecto_dir.mkdir(parents=True, exist_ok=True)
@@ -822,6 +823,15 @@ def export_tenants_payload():
                             "content": read_safe(af)
                         })
 
+                artifacts_list = []
+                artifacts_dir = ctx_dir / "artifacts"
+                if artifacts_dir.exists():
+                    for af in sorted(artifacts_dir.glob("*.md")):
+                        artifacts_list.append({
+                            "filename": af.name,
+                            "content": read_safe(af)
+                        })
+
                 tenants_list.append({
                     "slug": slug,
                     "name": slug.replace("-", " ").title(),
@@ -833,6 +843,7 @@ def export_tenants_payload():
                     "progress": read_safe(ctx_dir / "progress.md"),
                     "system_patterns": read_safe(ctx_dir / "system-patterns.md"),
                     "adrs": adrs_list,
+                    "artifacts": artifacts_list,
                     "repos": repos
                 })
 
@@ -902,6 +913,17 @@ def import_tenants_payload(payload):
                 safe_adr = resolve_inside(adrs_dir, adr.get("filename", ""))
                 if safe_adr and safe_adr.name.endswith(".md"):
                     write_if_present(safe_adr, adr.get("content", ""))
+
+        artifacts = t.get("artifacts", [])
+        artifacts_dir = ctx / "artifacts"
+        artifacts_dir.mkdir(parents=True, exist_ok=True)
+        if isinstance(artifacts, list):
+            for art in artifacts:
+                if not isinstance(art, dict):
+                    continue
+                safe_art = resolve_inside(artifacts_dir, art.get("filename", ""))
+                if safe_art and safe_art.name.endswith(".md"):
+                    write_if_present(safe_art, art.get("content", ""))
 
         repos = t.get("repos", [])
         for r in repos:

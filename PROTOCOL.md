@@ -19,6 +19,7 @@ Principio rector: **nada se implementa sin contexto leído y sin un test que fal
 | :--- | :--- | :--- |
 | `Proyecto/<repo>/` | Código fuente real del cliente. Ignorado por el git de Faena. | Siempre, para ubicar el repo afectado. |
 | `tasks/context/` | Contexto vivo: `team-context.md`, `tech-context.md`, `project-structure.md`, `learnings.md`, `progress.md`, `system-patterns.md`. | Antes de diseñar. |
+| `tasks/context/artifacts/` | Documentos `.md` que crea un agente fuera del flujo de tickets (informes, análisis, resúmenes, notas). Ver invariante 10. | Al crear o buscar un documento suelto. |
 | `rules/` | Reglas y disciplina: `rules/README.md` (índice por stack), `rules/project/` (empresa), `rules/security/`, `rules/process-task-list.md` (TDD), `rules/skills-routing.md`. | Antes de diseñar y escribir código. |
 | `skills/` | Conocimiento técnico por dominio. Catálogo en `skills/README.md`. | Antes de tocar un dominio. |
 | `agents/` | Personas y roles especializados. | Al adoptar el rol de una fase. |
@@ -33,7 +34,7 @@ Antes de leer contexto o tocar código, comprueba si existe `.active-tenant` en 
 - **Si `.active-tenant` no existe o vale `default`**: usa las rutas raíz (`Proyecto/`, `tasks/context/`, `tasks/task-<nombre>/`, `rules/project/`).
 - **Si `.active-tenant` contiene `<tenant>`** (y existe `tenants/<tenant>/`): todas las rutas lógicas del flujo se resuelven dentro de ese tenant:
   - `Proyecto/` → `tenants/<tenant>/Proyecto/`
-  - `tasks/context/` → `tenants/<tenant>/context/` (ADRs en `tenants/<tenant>/context/adrs/`)
+  - `tasks/context/` → `tenants/<tenant>/context/` (ADRs en `tenants/<tenant>/context/adrs/`, documentos sueltos en `tenants/<tenant>/context/artifacts/`)
   - `tasks/task-<nombre>/` → `tenants/<tenant>/tasks/task-<nombre>/`
   - `rules/project/` → `tenants/<tenant>/rules/`
 
@@ -53,6 +54,10 @@ Las skills (`skills/`), agentes (`agents/`), comandos (`commands/`) y reglas glo
 7. **Memoria.** Registra convenciones, trampas y decisiones en `tasks/context/learnings.md`. Es lo que hace que el siguiente ticket cueste menos.
 8. **Honestidad sobre el estado del repo.** Si un archivo, comando o convención no existe, dilo explícitamente en lugar de inventarlo o citar una ruta que no existe.
 9. **Un archivo de tarea por turno (Modo manual).** En modo paso a paso ejecutas la tarea que el usuario arrastra, la cierras, actualizas checkboxes y te detienes. **Excepción (Modo Autónomo):** cuando el usuario invoca `@commands/orchestrate.md` o solicita ejecución autónoma E2E, el orquestador (`agents/design/orchestrator.md`) ejecuta el pipeline completo y el bucle de tareas TDD de principio a fin, pausando únicamente ante los disparadores del *Circuit Breaker* de `commands/orchestrate.md`. En ese modo trabaja siempre en una rama propia (nunca en `main`/`master`/`develop`), y **nunca** hace commit ni push: deja el cambio en el árbol de trabajo para que una persona lo revise y lo commitee.
+10. **Documentos `.md` en `artifacts/`.** Todo documento Markdown que crees y que no tenga ya una ubicación definida por este protocolo o por el comando que estás ejecutando va en `<context_dir>/artifacts/` del tenant activo: `tasks/context/artifacts/` para `default`, o `tenants/<tenant>/context/artifacts/`. Aplica a informes, análisis, comparativas, resúmenes, notas de investigación, borradores y cualquier otro documento suelto. Nunca los crees en la raíz de Faena, en `tasks/`, en `commands/` ni dentro de `Proyecto/<repo>/`.
+   - **Nombre:** `YYYY-MM-DD-<slug-descriptivo>.md`, en minúsculas, directamente en `artifacts/` (sin subcarpetas, para que el export de tenants los conserve). Si ya existe, edítalo en vez de duplicarlo.
+   - **No aplica** a los archivos que ya tienen su sitio: los artefactos de un ticket (`design-*`, `trd-*`, `test-spec-*`, `taskNN-*`, `README.md`) siguen en `<tasks_dir>/task-<nombre>/`; los seis archivos de contexto y `adrs/` siguen en `<context_dir>/`; la documentación que forma parte del código del cliente (README, docs del repo) sigue en `Proyecto/<repo>/`; y los archivos del propio harness (`skills/`, `rules/`, `agents/`, `commands/`) siguen donde están cuando el usuario pide editarlos.
+   - Si la carpeta no existe, créala. Al terminar, indica la ruta completa del documento creado.
 
 ---
 

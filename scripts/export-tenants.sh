@@ -61,6 +61,12 @@ if os.path.isdir(tenants_dir):
                 for af in sorted(os.listdir(adrs_dir)):
                     if af.endswith(".md"):
                         adrs.append({"filename": af, "content": rf(os.path.join(adrs_dir, af))})
+            artifacts = []
+            artifacts_dir = os.path.join(ctx, "artifacts")
+            if os.path.isdir(artifacts_dir):
+                for af in sorted(os.listdir(artifacts_dir)):
+                    if af.endswith(".md") and os.path.isfile(os.path.join(artifacts_dir, af)):
+                        artifacts.append({"filename": af, "content": rf(os.path.join(artifacts_dir, af))})
             tenants.append({
                 "slug": d,
                 "name": d.replace("-", " "),
@@ -72,6 +78,7 @@ if os.path.isdir(tenants_dir):
                 "progress": rf(os.path.join(ctx, "progress.md")),
                 "system_patterns": rf(os.path.join(ctx, "system-patterns.md")),
                 "adrs": adrs,
+                "artifacts": artifacts,
                 "repos": repos,
             })
 

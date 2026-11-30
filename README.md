@@ -191,7 +191,7 @@ Faena/
 │
 ├── tasks/
 │   ├── README.md               # Convención de carpetas y cómo ver el estado
-│   ├── context/                # Contexto vivo (6 archivos)
+│   ├── context/                # Contexto vivo (6 archivos) + artifacts/ (documentos .md sueltos de los agentes)
 │   │   ├── team-context.md     # Equipo, roles e identidad Git corporativa
 │   │   ├── tech-context.md     # Stack, versiones y comandos reales
 │   │   ├── project-structure.md# Repos clonados y disposición de carpetas

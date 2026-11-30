@@ -45,6 +45,7 @@ $tasksDir = Join-Path $tenantDir 'tasks'
 $proyectoDir = Join-Path $tenantDir 'Proyecto'
 
 New-Item -ItemType Directory -Path $contextDir -Force | Out-Null
+New-Item -ItemType Directory -Path (Join-Path $contextDir 'artifacts') -Force | Out-Null
 New-Item -ItemType Directory -Path $rulesDir -Force | Out-Null
 New-Item -ItemType Directory -Path $tasksDir -Force | Out-Null
 New-Item -ItemType Directory -Path $proyectoDir -Force | Out-Null

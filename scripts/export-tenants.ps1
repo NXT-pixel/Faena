@@ -76,6 +76,17 @@ if (Test-Path -LiteralPath $tenantsDir -PathType Container) {
             }
         }
 
+        $artifactsDir = Join-Path $contextDir 'artifacts'
+        $artifacts = @()
+        if (Test-Path -LiteralPath $artifactsDir -PathType Container) {
+            foreach ($af in (Get-ChildItem -LiteralPath $artifactsDir -File -Filter '*.md' | Sort-Object Name)) {
+                $artifacts += @{
+                    filename = $af.Name
+                    content = (Read-Safe $af.FullName)
+                }
+            }
+        }
+
         $tenantObj = @{
             slug = $slug
             name = ($slug -replace '-', ' ')
@@ -87,6 +98,7 @@ if (Test-Path -LiteralPath $tenantsDir -PathType Container) {
             progress = (Read-Safe (Join-Path $contextDir 'progress.md'))
             system_patterns = (Read-Safe (Join-Path $contextDir 'system-patterns.md'))
             adrs = $adrs
+            artifacts = $artifacts
             repos = $repos
         }
 

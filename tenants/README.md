@@ -18,7 +18,8 @@ tenants/<nombre-del-tenant>/
 │   ├── project-structure.md   # Documentación de repositorios clonados
 │   ├── learnings.md           # Memoria viva y gotchas aprendidos en este tenant
 │   ├── progress.md            # Progreso global del tenant
-│   └── system-patterns.md     # Patrones de arquitectura y diseño aplicables
+│   ├── system-patterns.md     # Patrones de arquitectura y diseño aplicables
+│   └── artifacts/             # Documentos .md sueltos que crean los agentes (PROTOCOL.md §2, invariante 10)
 ├── rules/
 │   └── company-standards.md   # Estándares corporativos y de código del cliente
 ├── tasks/                     # Carpetas de tickets (task-<slug>/) de este tenant
