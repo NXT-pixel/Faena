@@ -6,6 +6,7 @@ Do not restate rules in this file. If the flow changes, edit PROTOCOL.md. script
 
 Host notes:
 - Cursor loads .cursorrules on every request, so it stays deliberately small.
+- Project hooks live in .cursor/hooks.json and call the same scripts as .claude/ and .codex/ (git identity + post-edit quality).
 - For real Cursor project rules with globs, add thin shims in .cursor/rules/*.mdc that point at rules/*.md — never copies of the content.
 - Users drag commands into chat as @commands/... or @tasks/task-.../...
 

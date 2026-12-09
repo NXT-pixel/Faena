@@ -1,29 +1,29 @@
 ---
-description: Enrutamiento obligatorio a la skill de dominio correcta antes de escribir o revisar código.
+description: Mandatory routing to the correct domain skill before writing or reviewing code.
 alwaysApply: true
 ---
 
 # Skills Routing
 
-Las skills son lectura obligatoria antes de tocar un dominio, no material de consulta opcional.
+Skills are mandatory reading before touching a domain, not optional reference material.
 
-## Dónde viven
+## Where they live
 
-- Ubicación canónica: `skills/<nombre>/SKILL.md`.
-- Catálogo (generado, siempre actual): `skills/README.md`.
-- Un `SKILL.md` fuera de `skills/` es un bug: las skills no se duplican en `agents/`, `commands/` ni `rules/`.
+- Canonical location: `skills/<name>/SKILL.md`.
+- Catalog (generated, always up to date): `skills/README.md`.
+- A `SKILL.md` outside `skills/` is a bug: skills are not duplicated in `agents/`, `commands/`, or `rules/`.
 
-## Cómo usar una skill
+## How to use a skill
 
-1. Abre `skills/README.md` y ubica la skill cuyo "cuándo usar" coincida con la tarea.
-2. Lee `skills/<nombre>/SKILL.md` **antes** de escribir código, tests o una revisión en ese dominio.
-3. Abre los `references/` o `assets/` que `SKILL.md` indique **solo** para la tarea en curso.
-4. Lee cada skill una vez por tarea; no releas el mismo archivo en la misma sesión.
+1. Open `skills/README.md` and find the skill whose "when to use" matches the task.
+2. Read `skills/<name>/SKILL.md` **before** writing code, tests, or a review in that domain.
+3. Open `references/` or `assets/` that `SKILL.md` points to **only** for the task in progress.
+4. Read each skill once per task; do not re-read the same file in the same session.
 
-## Si ninguna skill aplica
+## If no skill applies
 
-Dilo explícitamente — por ejemplo: *"ninguna skill cubre X; procedo con `rules/project/` y el TRD"* — en lugar de inventar convenciones que el repositorio no define.
+State it explicitly — for example: *"no skill covers X; proceeding with `rules/project/` and the TRD"* — instead of inventing conventions the repository does not define.
 
-## Agregar una skill
+## Adding a skill
 
-Crea `skills/<nombre>/SKILL.md` con `name` (igual a la carpeta) y `description`, y regenera el catálogo con `scripts/build-skills-index.ps1`. `scripts/validate-faena.ps1` falla si el catálogo queda desactualizado o si el `name` no coincide con la carpeta.
+Create `skills/<name>/SKILL.md` with `name` (same as the folder) and `description`, and regenerate the catalog with `scripts/build-skills-index.ps1`. `scripts/validate-faena.ps1` fails if the catalog is out of date or if `name` does not match the folder.

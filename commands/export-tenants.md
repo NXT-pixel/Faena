@@ -1,35 +1,35 @@
 ---
 name: export-tenants
-description: Exporta la configuración, contexto, reglas y preferencias de todos los tenants a tenants.local.json (ignorado por Git) para transferirlos a otra máquina.
+description: Exports configuration, context, rules, and preferences for all tenants to tenants.local.json (ignored by Git) to transfer them to another machine.
 agent: agents/design/project-context-analyst.md
 tools: Read, Write, Bash, LS
 ---
 
-# 📤 Comando: export-tenants (Exportar Configuración de Tenants)
+# 📤 Command: export-tenants (Export Tenant Configuration)
 
-Exporta todos los espacios de trabajo, preferencias corporativas, memoria técnica y repositorios registrados a un archivo JSON portable (`tenants.local.json`).
+Exports all workspaces, corporate preferences, technical memory, and registered repositories to a portable JSON file (`tenants.local.json`).
 
 > [!IMPORTANT]
-> El archivo `tenants.local.json` está estrictamente ignorado por `.gitignore`. Nunca se versiona en Git, protegiendo credenciales y datos confidenciales. Puedes transferirlo de forma manual y segura a otra computadora.
+> The file `tenants.local.json` is strictly ignored by `.gitignore`. It is never versioned in Git, protecting credentials and confidential data. You can transfer it manually and securely to another computer.
 
 ---
 
-## 🎯 Instrucciones para el Asistente
+## 🎯 Instructions for the Assistant
 
-Cuando el usuario invoque `@commands/export-tenants.md`:
+When the user invokes `@commands/export-tenants.md`:
 
-1. **Ejecución del Script:**
-   - En Windows (PowerShell / CMD):
+1. **Run the script:**
+   - On Windows (PowerShell / CMD):
      ```powershell
      powershell -NoProfile -ExecutionPolicy Bypass -File scripts/export-tenants.ps1
      ```
-     o con doble clic en `scripts/export-tenants.cmd`.
-   - En Linux / macOS:
+     or double-click `scripts/export-tenants.cmd`.
+   - On Linux / macOS:
      ```bash
      ./scripts/export-tenants.sh
      ```
-   - O desde el Companion Dashboard: Clic en **📤 Exportar**.
+   - Or from the Companion Dashboard: click **📤 Export**.
 
-2. **Resultado Esperado:**
-   - Se genera `tenants.local.json` en la raíz de Faena.
-   - Informa al usuario cuántos tenants fueron guardados y que el archivo está listo para ser transferido a otra PC.
+2. **Expected result:**
+   - Generates `tenants.local.json` at the Faena root.
+   - Tell the user how many tenants were saved and that the file is ready to transfer to another PC.

@@ -1,6 +1,6 @@
 # Proposed File Structure
 
-_Plantilla extraida de commands/create-gherkins.md: se lee solo cuando hace falta, para no cargar el comando completo._
+_Template extracted from commands/create-gherkins.md: read only when needed, so the full command is not loaded._
 
 ```
 

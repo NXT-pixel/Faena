@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/hooks/pre-bash-guard.ps1",
+        "timeout": 10
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/hooks/post-edit-quality.ps1",
+        "timeout": 15
+      }
+    ]
+  }
+}

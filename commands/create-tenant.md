@@ -1,34 +1,34 @@
 ---
 name: create-tenant
-description: Inicializa un nuevo tenant (empresa, cliente o proyecto aislado) dentro de tenants/<nombre>/ con su propio contexto, reglas, tareas y repositorio Proyecto/ aislado.
+description: Initializes a new tenant (company, client, or isolated project) under tenants/<name>/ with its own context, rules, tasks, and isolated Proyecto/ repository space.
 agent: agents/design/project-context-analyst.md
 tools: Read, Write, Bash, LS
 ---
 
-# 🏢 Comando: create-tenant (Inicializar Nuevo Tenant)
+# 🏢 Command: create-tenant (Initialize New Tenant)
 
-Usa este comando para crear un espacio de trabajo completamente aislado para un nuevo cliente o proyecto, sin tener que clonar otro repositorio de Faena.
+Use this command to create a fully isolated workspace for a new client or project without cloning another Faena repository.
 
 ---
 
-## 🎯 Instrucciones para el Asistente
+## 🎯 Instructions for the Assistant
 
-Cuando el usuario invoque `@commands/create-tenant.md <nombre-tenant>`:
+When the user invokes `@commands/create-tenant.md <tenant-name>`:
 
-1. **Validación del Nombre:**
-   - Convierte el nombre a minúsculas en formato slug (ej. `fintech-corp`, `ecommerce-v2`).
-2. **Ejecución o Creación:**
-   - Ejecuta el script de inicialización:
+1. **Name validation:**
+   - Convert the name to a lowercase slug (e.g. `fintech-corp`, `ecommerce-v2`).
+2. **Run or create:**
+   - Run the initialization script:
      ```powershell
-     powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-tenant.ps1 -TenantName "<nombre-tenant>"
+     powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-tenant.ps1 -TenantName "<tenant-name>"
      ```
-   - O crea directamente la estructura en `tenants/<nombre-tenant>/`:
+   - Or create the structure directly under `tenants/<tenant-name>/`:
      - `context/` (`team-context.md`, `tech-context.md`, `project-structure.md`, `learnings.md`, `progress.md`, `system-patterns.md`)
-     - `context/artifacts/` (documentos `.md` sueltos que creen los agentes, `PROTOCOL.md` §2 invariante 10)
+     - `context/artifacts/` (loose `.md` documents created by agents, `PROTOCOL.md` §2 invariant 10)
      - `rules/` (`company-standards.md`)
      - `tasks/`
      - `Proyecto/`
-3. **Respuesta al Usuario:**
-   - Informa las rutas creadas en `tenants/<nombre-tenant>/`.
-   - Recuerda clonar los repositorios del cliente en `tenants/<nombre-tenant>/Proyecto/<repo>/`.
-   - Indica el comando para activarlo: `@commands/switch-tenant.md <nombre-tenant>`.
+3. **Response to the user:**
+   - Report paths created under `tenants/<tenant-name>/`.
+   - Remind them to clone client repositories into `tenants/<tenant-name>/Proyecto/<repo>/`.
+   - Give the command to activate it: `@commands/switch-tenant.md <tenant-name>`.

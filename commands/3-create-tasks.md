@@ -32,7 +32,7 @@ When invoked with TRD path:
 
 **Agent Matching Rules**:
 - **RED phase**: Testing agents (`jest-tester`, `xunit-tester`, `pytest-tester`, `integration-tester`)
-- **GREEN phase**: Implementation agents (`typescript-pro`, `aspnet-webapi-backend`, `abp-fullstack-developer`, `angular-developer`, `fastapi-backend`)
+- **GREEN phase**: Implementation agents (`typescript-pro`, `aspnet-webapi-backend`, `abp-fullstack-developer`, `angular-developer`, `fastapi-backend`, `python-coder`, `powershell-developer`)
 - **Setup tasks**: Bootstrapper agents (`npm-workspace-specialist`, `library-packager`)
 - Only assign agents whose file exists in `agents/coding/`. If the TRD recommends one that does not exist, use the closest existing agent and say so in the summary.
 
@@ -725,6 +725,8 @@ Match by technology:
 - TypeScript → `typescript-pro`
 - ASP.NET Web API → `aspnet-webapi-backend`
 - Python FastAPI → `fastapi-backend`
+- Python modules, scripts, jobs, and agent runtimes → `python-coder`
+- PowerShell scripts, modules, runbooks, and Azure Functions → `powershell-developer`
 - Angular → `angular-developer`
 - NoSQL → `cosmosdb-nosql-specialist`
 - Database → `sqlserver-database-specialist`

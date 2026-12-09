@@ -1,18 +1,18 @@
-# 🏭 Faena — Harness de contexto para desarrollo asistido por IA
+# 🏭 Faena — Context harness for AI-assisted development
 
-> Pega el ticket en el chat y el asistente trabaja con el contexto real de tu empresa: quién decide qué, qué stack hay, qué reglas no se rompen y qué tests deben pasar.
-> Un repositorio que convierte Cursor, Claude Code, Gemini, OpenCode o cualquier agente que lea `AGENTS.md` en un ingeniero que conoce la organización y respeta la disciplina del equipo.
+> Paste the ticket in the chat and the assistant works with your company’s real context: who decides what, which stack you use, which rules must not be broken, and which tests must pass.
+> One repository that turns Cursor, Claude Code, Gemini, OpenCode, or any agent that reads `AGENTS.md` into an engineer who knows the organization and respects the team’s discipline.
 
 ---
 
-## ⚡ Inicio rápido (5 minutos)
+## ⚡ Quick start (5 minutes)
 
 ```bash
 git clone https://github.com/tu-usuario/Faena.git Mi-Empresa
 cd Mi-Empresa
-git clone git@github.com:empresa/backend-api.git Proyecto/backend-api   # uno o varios repos del cliente
+git clone git@github.com:empresa/backend-api.git Proyecto/backend-api   # one or more client repos
 
-# Windows (los wrappers .cmd no pasan por la política de ejecución)
+# Windows (.cmd wrappers bypass execution policy)
 .\scripts\doctor.cmd
 .\scripts\validate.cmd
 # macOS / Linux
@@ -20,60 +20,60 @@ pwsh ./scripts/doctor.ps1
 pwsh ./scripts/validate-faena.ps1
 ```
 
-1. Rellena `tasks/context/team-context.md` (organigrama **e** identidad Git corporativa).
-2. Opcional: `git config core.hooksPath .githooks` para validar —y autoreparar el catálogo— en cada commit.
-3. Arrastra `@commands/0-verify-agent.md` al chat: confirma que el agente cargó el protocolo.
-4. Arrastra `@commands/1-ticket.md` al chat y pega el ticket.
+1. Fill in `tasks/context/team-context.md` (org chart **and** corporate Git identity).
+2. Optional: `git config core.hooksPath .githooks` to validate —and auto-repair the catalog— on every commit.
+3. Drag `@commands/0-verify-agent.md` into the chat: confirm the agent loaded the protocol.
+4. Drag `@commands/1-ticket.md` into the chat and paste the ticket.
 
-Si `doctor` no marca ningún fallo y el smoke test devuelve `PROTOCOLO CARGADO: SÍ`, ya está funcionando.
-
----
-
-## 🎯 Qué es Faena
-
-Un **harness de contexto**: el código del cliente vive en `Proyecto/`, y todo lo demás es el contexto que el modelo necesita para trabajar como alguien del equipo.
-
-- **Un protocolo, cinco adaptadores.** La política (invariantes, flujo, comandos) vive en [`PROTOCOL.md`](PROTOCOL.md). `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `OPENCODE.md` y `.cursorrules` son archivos de ~20 líneas que apuntan ahí y añaden notas del host. Si el flujo cambia, se edita un solo archivo.
-- **Aislamiento multi-cliente.** Un tenant por empresa dentro del mismo clon (`tenants/<empresa>/`, con su contexto, reglas, tareas y `Proyecto/`), o un clon de Faena por empresa si prefieres separarlas del todo. Los repos del cliente viven en `Proyecto/` (o `tenants/<empresa>/Proyecto/`) y están en `.gitignore`. El cliente conserva sus ramas, remotos y reglas; Faena nunca los mezcla.
-- **TDD estricto.** Cada ticket se descompone en tests que fallan primero (**RED**), implementación mínima (**GREEN**) y gates de calidad (**VERIFY**). El detalle operativo está en [`rules/process-task-list.md`](rules/process-task-list.md).
-- **Conocimiento por dominio.** 29 skills en [`skills/`](skills/), indexadas por un catálogo generado: el agente abre la que corresponde antes de escribir código.
-- **Memoria entre tickets.** Convenciones, trampas y decisiones se acumulan en `tasks/context/learnings.md`, no en la cabeza de quien resolvió el ticket anterior.
-- **Review de seguridad y handoff.** Antes de cerrar, el agente audita el `git diff`, verifica la identidad Git corporativa y entrega el paquete de pruebas para QA.
-
-## 🚫 Qué NO es
-
-- **No es un runtime ni un agente autónomo.** No hay servidor, SDK propio ni proceso en segundo plano: el motor es el modelo que ya usas, en tu editor o en el chat.
-- **No ejecuta trabajo por su cuenta.** Los comandos los arrastra una persona; el agente no inicia tickets solo.
-- **No reemplaza** tu CI/CD, tu linter ni a tu QA. Los gates vienen del repo del cliente.
-- **No necesita Docker, base de datos ni dependencias.** Los dos scripts de `scripts/` son mantenimiento del harness, no parte del flujo de un ticket.
+If `doctor` reports no failures and the smoke test returns `PROTOCOLO CARGADO: SÍ`, you’re up and running.
 
 ---
 
-## ✅ Requisitos
+## 🎯 What Faena is
 
-| Necesitas | Detalle |
+A **context harness**: the client’s code lives in `Proyecto/`, and everything else is the context the model needs to work like someone on the team.
+
+- **One protocol, five adapters.** Policy (invariants, flow, commands) lives in [`PROTOCOL.md`](PROTOCOL.md). `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `OPENCODE.md`, and `.cursorrules` are ~20-line files that point there and add host-specific notes. When the flow changes, you edit a single file.
+- **Multi-client isolation.** One tenant per company within the same clone (`tenants/<empresa>/`, with its context, rules, tasks, and `Proyecto/`), or one Faena clone per company if you prefer full separation. Client repos live in `Proyecto/` (or `tenants/<empresa>/Proyecto/`) and are in `.gitignore`. The client keeps its branches, remotes, and rules; Faena never mixes them.
+- **Strict TDD.** Each ticket breaks down into tests that fail first (**RED**), minimal implementation (**GREEN**), and quality gates (**VERIFY**). Operational detail is in [`rules/process-task-list.md`](rules/process-task-list.md).
+- **Domain knowledge.** 29 skills in [`skills/`](skills/), indexed by a generated catalog: the agent opens the right one before writing code.
+- **Memory across tickets.** Conventions, pitfalls, and decisions accumulate in `tasks/context/learnings.md`, not in whoever closed the previous ticket.
+- **Security review and handoff.** Before closing, the agent audits the `git diff`, verifies corporate Git identity, and delivers the test package for QA.
+
+## 🚫 What it is NOT
+
+- **Not a runtime or autonomous agent.** There is no server, proprietary SDK, or background process: the engine is the model you already use, in your editor or chat.
+- **It does not run work on its own.** A person drags the commands; the agent does not start tickets alone.
+- **It does not replace** your CI/CD, your linter, or your QA. Gates come from the client repo.
+- **No Docker, database, or dependencies required.** The two scripts under `scripts/` maintain the harness, not part of a ticket’s flow.
+
+---
+
+## ✅ Requirements
+
+| You need | Detail |
 | :--- | :--- |
-| **git** | 2.30 o superior |
-| **Shell** | PowerShell 5.1+ (Windows) o `pwsh`/bash (macOS, Linux). Solo para validar y regenerar el catálogo. |
-| **Un host de IA** | Cualquiera de la tabla de abajo. |
-| **Docker** | Solo si el repositorio del cliente lo pide. Faena no lo usa. |
+| **git** | 2.30 or newer |
+| **Shell** | PowerShell 5.1+ (Windows) or `pwsh`/bash (macOS, Linux). Only for validation and catalog regeneration. |
+| **An AI host** | Any from the table below. |
+| **Docker** | Only if the client repository requires it. Faena does not use it. |
 
-### Hosts soportados
+### Supported hosts
 
-| Host | Archivo que lee | Cómo recibe el protocolo |
+| Host | File it reads | How it gets the protocol |
 | :--- | :--- | :--- |
-| Cursor | `.cursorrules` (+ `AGENTS.md`) | automático |
-| Claude Code | `CLAUDE.md` (+ `AGENTS.md`) | automático |
-| Gemini CLI / Antigravity | `GEMINI.md` | automático |
-| OpenCode / Ollama local | `OPENCODE.md` | automático |
-| Codex, DeepSeek Harness y otros agentes | `AGENTS.md` | automático |
-| ChatGPT, Windsurf, Copilot (web o sin soporte de reglas) | — | **pega el contenido de `PROTOCOL.md`** al inicio del chat |
+| Cursor | `.cursorrules` (+ `AGENTS.md`) | automatic |
+| Claude Code | `CLAUDE.md` (+ `AGENTS.md`) | automatic |
+| Gemini CLI / Antigravity | `GEMINI.md` | automatic |
+| OpenCode / local Ollama | `OPENCODE.md` | automatic |
+| Codex, DeepSeek Harness, and other agents | `AGENTS.md` | automatic |
+| ChatGPT, Windsurf, Copilot (web or without rules support) | — | **paste the contents of `PROTOCOL.md`** at the start of the chat |
 
 ---
 
-## 🛠️ Setup en 5 minutos
+## 🛠️ 5-minute setup
 
-### 1. Clonar Faena y los repos del cliente
+### 1. Clone Faena and the client repos
 
 ```bash
 git clone https://github.com/tu-usuario/Faena.git Mi-Empresa
@@ -82,208 +82,211 @@ git clone git@github.com:empresa/backend-api.git Proyecto/backend-api
 git clone git@github.com:empresa/frontend-web.git Proyecto/frontend-web
 ```
 
-No hace falta registrar los repos en ningún archivo: el agente los detecta listando `Proyecto/` en disco.
+You do not need to register repos in any file: the agent detects them by listing `Proyecto/` on disk.
 
-### 2. Rellenar `tasks/context/team-context.md` (obligatorio)
+### 2. Fill in `tasks/context/team-context.md` (required)
 
-Es el único archivo que **debes** escribir a mano. Contiene:
+This is the only file you **must** write by hand. It contains:
 
-- **Equipo**: Tech Lead, Product Owner, QA y DevOps, y cuándo escalar a cada uno.
-- **Identidad Git corporativa**: `user.name` y `user.email` que deben usarse en los repos de `Proyecto/`.
+- **Team**: Tech Lead, Product Owner, QA, and DevOps, and when to escalate to each.
+- **Corporate Git identity**: `user.name` and `user.email` to use in `Proyecto/` repos.
 
-Sin el bloque de identidad, el protocolo no puede verificar los commits y el agente te lo reclamará. Faena **nunca** debe commitear código del cliente con una cuenta personal.
+Without the identity block, the protocol cannot verify commits and the agent will ask for it. Faena **must never** commit client code with a personal account.
 
-### 3. Bootstrapear el resto del contexto
+### 3. Bootstrap the rest of the context
 
-Arrastra al chat:
+Drag into the chat:
 
 ```markdown
 @commands/create-context.md
 ```
 
-Analiza `Proyecto/`, detecta stack, gestores de paquetes y comandos reales de test, y rellena `tech-context.md`, `project-structure.md`, `progress.md` y `system-patterns.md`.
+It analyzes `Proyecto/`, detects stack, package managers, and real test commands, and fills `tech-context.md`, `project-structure.md`, `progress.md`, and `system-patterns.md`.
 
-`team-context.md` y `learnings.md` **nunca** se sobrescriben: son del equipo humano.
+`team-context.md` and `learnings.md` are **never** overwritten: they belong to the human team.
 
-### 4. Validar la instalación
+### 4. Validate the installation
 
 ```powershell
-.\scripts\doctor.cmd      # diagnóstico del entorno, con el arreglo de cada aviso
-.\scripts\validate.cmd    # ocho chequeos de integridad del harness
+.\scripts\doctor.cmd      # environment diagnosis, with the fix for each warning
+.\scripts\validate.cmd    # eight harness integrity checks
 ```
 
-Los ocho chequeos: ubicación y metadata de skills, catálogo al día, ausencia de `.mdc` sueltos, adaptadores apuntando a `PROTOCOL.md`, repositorios de `Proyecto/` documentados en `project-structure.md`, referencias de rutas existentes y formato único de los campos de cabecera que lee el dashboard. Sale con código 1 si algo está roto, así que sirve igual en local que en CI.
+The eight checks: skill location and metadata, up-to-date catalog, no stray `.mdc` files, adapters pointing at `PROTOCOL.md`, `Proyecto/` repos documented in `project-structure.md`, path references exist, and a single format for dashboard header fields. Exits with code 1 if something is broken, so it works the same locally and in CI.
 
-Los wrappers `.cmd` existen para que la política de ejecución de Windows no te bloquee: un `.cmd` no la consulta.
+The `.cmd` wrappers exist so Windows execution policy does not block you: a `.cmd` does not consult it.
 
-Opcional pero recomendado:
+Optional but recommended:
 
 ```bash
-git config core.hooksPath .githooks   # valida (y regenera el catálogo) antes de cada commit
+git config core.hooksPath .githooks   # validates (and regenerates the catalog) before each commit
 ```
 
-### 5. Elegir host y empezar
+### 5. Choose a host and start
 
-Abre el repo con tu editor y arrastra `@commands/0-verify-agent.md`: es el smoke test que te dice si el agente cargó el protocolo antes de que descubras lo contrario a mitad de un ticket.
+Open the repo in your editor and drag `@commands/0-verify-agent.md`: it is the smoke test that tells you whether the agent loaded the protocol before you find out mid-ticket.
 
 ---
 
-## 🎫 Anatomía de un ticket
+## 🎫 Anatomy of a ticket
 
-Todos los artefactos de un ticket viven juntos en `tasks/task-<nombre>/`:
+All artifacts for a ticket live together in `tasks/task-<nombre>/`:
 
-| Archivo | Qué contiene |
+| File | What it contains |
 | :--- | :--- |
-| `design-<nombre>.md` | Alcance, criterios de aceptación, personas y handoffs iniciales |
-| `trd-<nombre>.md` | Arquitectura, módulos afectados, *Team Coordination & Handoffs* (QA y DevOps) |
-| `test-spec-<nombre>.md` | Escenarios Given-When-Then, casos de éxito y de borde |
-| `task01-setup-*.md` | Scaffolding o dependencias, si aplica |
-| `taskNN-red-*.md` | El test que debe fallar primero |
-| `taskNN-green-*.md` | Implementación + gates de calidad |
-| `README.md` | Índice de progreso con checkboxes y la sección **Quality Gates** del repo |
+| `design-<nombre>.md` | Scope, acceptance criteria, people, and initial handoffs |
+| `trd-<nombre>.md` | Architecture, affected modules, *Team Coordination & Handoffs* (QA and DevOps) |
+| `test-spec-<nombre>.md` | Given-When-Then scenarios, success and edge cases |
+| `task01-setup-*.md` | Scaffolding or dependencies, if applicable |
+| `taskNN-red-*.md` | The test that must fail first |
+| `taskNN-green-*.md` | Implementation + quality gates |
+| `README.md` | Progress index with checkboxes and the repo’s **Quality Gates** section |
 
-El TRD es la fuente de las tareas: el agente no agrega, reordena ni renombra tareas por iniciativa propia.
+The TRD is the source of tasks: the agent does not add, reorder, or rename tasks on its own initiative.
 
 ---
 
-## 🔄 El flujo de 5 pasos
+## 🔄 The 5-step flow
 
 ```mermaid
 flowchart TD
-    T["🎫 Arrastras el ticket"] --> P1["1. 1-ticket<br/>design-<nombre>.md"]
+    T["🎫 You drag the ticket"] --> P1["1. 1-ticket<br/>design-<nombre>.md"]
     P1 --> P2["2. 2-create-trd<br/>trd + test-spec"]
     P2 --> P3["3. 3-create-tasks<br/>task01..taskNN + README"]
-    P3 --> P4["4. Arrastras cada task<br/>RED → GREEN → VERIFY en Proyecto/"]
-    P4 --> P5["5. Seguridad + handoff QA<br/>learnings.md"]
+    P3 --> P4["4. Drag each task<br/>RED → GREEN → VERIFY in Proyecto/"]
+    P4 --> P5["5. Security + QA handoff<br/>learnings.md"]
 ```
 
-| Paso | Arrastra | Resultado |
+| Step | Drag | Result |
 | :--- | :--- | :--- |
-| 1 | `@commands/1-ticket.md` + el ticket | `design-<nombre>.md` |
+| 1 | `@commands/1-ticket.md` + the ticket | `design-<nombre>.md` |
 | 2 | `@commands/2-create-trd.md tasks/task-<nombre>/design-<nombre>.md` | `trd-<nombre>.md` + `test-spec-<nombre>.md` |
-| 3 | `@commands/3-create-tasks.md tasks/task-<nombre>/trd-<nombre>.md` | archivos de tarea + `README.md` |
-| 4 | `@tasks/task-<nombre>/taskNN-*.md` | código y tests en `Proyecto/<repo>/` |
-| 5 | (cierre) | auditoría del diff + handoff para QA |
+| 3 | `@commands/3-create-tasks.md tasks/task-<nombre>/trd-<nombre>.md` | task files + `README.md` |
+| 4 | `@tasks/task-<nombre>/taskNN-*.md` | code and tests in `Proyecto/<repo>/` |
+| 5 | (close-out) | diff audit + handoff for QA |
 
-En el **paso 4** el agente escribe el test, lo ejecuta y demuestra que falla por la razón correcta antes de implementar. Si el test pasa de inmediato, el test está mal, no el requisito.
+In **step 4** the agent writes the test, runs it, and shows it fails for the right reason before implementing. If the test passes immediately, the test is wrong, not the requirement.
 
-Opcionales que no forman parte del camino crítico: `commands/1b-design.md` (diseño colaborativo), `commands/1c-decompose.md` (parte specs grandes en fases), `commands/4-update-context.md` (sincroniza contexto al cerrar). La lista completa está en [`PROTOCOL.md`](PROTOCOL.md) §4.
-
----
-
-## 🚨 Invariantes que más duelen si se ignoran
-
-1. **`Proyecto/**` está en `.gitignore`.** Nunca concluyas que está vacío a partir de `git status`: lista el disco o lee `tasks/context/project-structure.md`. Los agentes que filtran por gitignore mienten sobre esta carpeta.
-2. **Identidad Git corporativa antes de cada commit.** `git config --local user.email` debe coincidir con `tasks/context/team-context.md`. Nunca la cuenta personal.
-3. **Ningún código de producción sin un test que falle primero.** Y está prohibido debilitar o saltar tests para obtener verde.
-4. **No inventar convenciones.** Si `rules/project/` está vacío, el agente lo dice; no supone estándares que el repo no define.
-
-El resto está en [`PROTOCOL.md`](PROTOCOL.md) §2.
+Optional and off the critical path: `commands/1b-design.md` (collaborative design), `commands/1c-decompose.md` (splits large specs into phases), `commands/4-update-context.md` (syncs context on close). The full list is in [`PROTOCOL.md`](PROTOCOL.md) §4.
 
 ---
 
-## 📁 Estructura del repositorio
+## 🚨 Invariants that hurt most if ignored
+
+1. **`Proyecto/**` is in `.gitignore`.** Never conclude it is empty from `git status`: list disk or read `tasks/context/project-structure.md`. Agents that filter by gitignore lie about this folder.
+2. **Corporate Git identity before every commit.** `git config --local user.email` must match `tasks/context/team-context.md`. Never a personal account.
+3. **No production code without a failing test first.** Weakening or skipping tests to get green is forbidden.
+4. **Do not invent conventions.** If `rules/project/` is empty, the agent says so; it does not assume standards the repo does not define.
+
+The rest is in [`PROTOCOL.md`](PROTOCOL.md) §2.
+
+---
+
+## 📁 Repository structure
 
 ```
 Faena/
-├── Proyecto/                   # 📁 Código del cliente (ignorado por el git de Faena)
-│   └── <repo>/                 # Uno o varios repos clonados aquí
+├── Proyecto/                   # 📁 Client code (ignored by Faena’s git)
+│   └── <repo>/                 # One or more repos cloned here
 │
 ├── tasks/
-│   ├── README.md               # Convención de carpetas y cómo ver el estado
-│   ├── context/                # Contexto vivo (6 archivos) + artifacts/ (documentos .md sueltos de los agentes)
-│   │   ├── team-context.md     # Equipo, roles e identidad Git corporativa
-│   │   ├── tech-context.md     # Stack, versiones y comandos reales
-│   │   ├── project-structure.md# Repos clonados y disposición de carpetas
-│   │   ├── system-patterns.md  # Patrones arquitectónicos observados
-│   │   ├── progress.md         # Estado y foco actual
-│   │   └── learnings.md        # Memoria continua entre tickets
-│   ├── tickets/                # Tickets guardados como referencia
-│   └── task-<nombre>/          # Todos los artefactos de un ticket, juntos
+│   ├── README.md               # Folder convention and how to see status
+│   ├── context/                # Live context (6 files) + artifacts/ (loose .md docs from agents)
+│   │   ├── team-context.md     # Team, roles, and corporate Git identity
+│   │   ├── tech-context.md     # Stack, versions, and real commands
+│   │   ├── project-structure.md# Cloned repos and folder layout
+│   │   ├── system-patterns.md  # Observed architectural patterns
+│   │   ├── progress.md         # Current state and focus
+│   │   └── learnings.md        # Ongoing memory across tickets
+│   ├── tickets/                # Tickets saved for reference
+│   └── task-<nombre>/          # All artifacts for a ticket, together
 │
-├── rules/                      # 📏 Reglas y disciplina
-│   ├── README.md               # Índice: qué regla aplica y cuándo
-│   ├── project/                # Estándares de la empresa (máxima prioridad)
-│   ├── security/               # OWASP, secretos, checklist de commit
-│   ├── skills-routing.md       # Obliga a leer la skill del dominio
-│   ├── process-task-list.md    # Disciplina TDD RED → GREEN → VERIFY
-│   └── <stack>.md              # Reglas técnicas (angular, dotnet, abp, …)
+├── rules/                      # 📏 Rules and discipline
+│   ├── README.md               # Index: which rule applies when
+│   ├── project/                # Company standards (highest priority)
+│   ├── security/               # OWASP, secrets, commit checklist
+│   ├── skills-routing.md       # Requires reading the domain skill
+│   ├── process-task-list.md    # TDD discipline RED → GREEN → VERIFY
+│   └── <stack>.md              # Technical rules (angular, dotnet, abp, …)
 │
-├── skills/                     # 🧠 Conocimiento técnico por dominio (fuente única)
-│   ├── README.md               # Catálogo generado
-│   ├── <dominio>/SKILL.md      # 29 skills + sus references/
-│   └── project/                # Skills privadas de la empresa
+├── skills/                     # 🧠 Domain technical knowledge (single source)
+│   ├── README.md               # Generated catalog
+│   ├── <dominio>/SKILL.md      # 29 skills + their references/
+│   └── project/                # Private company skills
 │
-├── commands/                   # 🧩 Comandos arrastrables del flujo
-│   └── templates/              # Plantillas que un comando carga solo al usarlas
-├── agents/                     # 🤖 28 personas/roles por fase
+├── commands/                   # 🧩 Draggable flow commands
+│   └── templates/              # Templates a command loads only when used
+├── agents/                     # 🤖 28 personas/roles by phase
 │
-├── scripts/                    # 🛠️ Mantenimiento del harness
-│   ├── doctor.ps1              # Diagnóstico del entorno + el arreglo de cada aviso
-│   ├── validate-faena.ps1      # 7 chequeos de integridad
-│   ├── build-skills-index.ps1  # Regenera skills/README.md
-│   ├── build-tasks-index.ps1   # Genera tasks/INDEX.md (local, no versionado)
-│   ├── faena-known-refs.txt    # Deuda tolerada (vacía a propósito)
-│   └── *.cmd                   # Wrappers para Windows: no pasan por ExecutionPolicy
+├── scripts/                    # 🛠️ Harness maintenance
+│   ├── doctor.ps1              # Environment diagnosis + fix for each warning
+│   ├── validate-faena.ps1      # 7 integrity checks
+│   ├── build-skills-index.ps1  # Regenerates skills/README.md
+│   ├── build-tasks-index.ps1   # Generates tasks/INDEX.md (local, not versioned)
+│   ├── faena-known-refs.txt    # Tolerated debt (empty on purpose)
+│   └── *.cmd                   # Windows wrappers: bypass ExecutionPolicy
 │
-├── .github/workflows/          # ✅ CI: valida en cada push a main y en PRs
-├── .githooks/pre-commit        # ✅ Hook opcional (git config core.hooksPath .githooks)
+├── .github/workflows/          # ✅ CI: validates on every push to main and on PRs
+├── .githooks/pre-commit        # ✅ Optional hook (git config core.hooksPath .githooks)
 │
-├── PROTOCOL.md                 # 📜 Fuente única de verdad del flujo y las invariantes
-├── AGENTS.md                   # 🔌 Adaptador genérico
-├── CLAUDE.md                   # 🔌 Adaptador: Claude Code
-├── GEMINI.md                   # 🔌 Adaptador: Gemini / Antigravity
-├── OPENCODE.md                 # 🔌 Adaptador: OpenCode / Ollama
-├── .cursorrules                # 🔌 Adaptador: Cursor
-└── .gitignore                  # 🔒 Aislamiento de Proyecto/**
+├── PROTOCOL.md                 # 📜 Single source of truth for flow and invariants
+├── AGENTS.md                   # 🔌 Generic adapter
+├── CLAUDE.md                   # 🔌 Adapter: Claude Code
+├── GEMINI.md                   # 🔌 Adapter: Gemini / Antigravity
+├── OPENCODE.md                 # 🔌 Adapter: OpenCode / Ollama
+├── .cursorrules                # 🔌 Adapter: Cursor
+├── .cursor/hooks.json          # 🪝 Cursor hooks (same scripts as .claude/ and .codex/)
+├── .claude/settings.json       # 🪝 Claude Code hooks
+├── .codex/hooks.json           # 🪝 Codex CLI hooks
+└── .gitignore                  # 🔒 Isolation of Proyecto/**
 ```
 
 ---
 
-## 🔧 Mantenimiento
+## 🔧 Maintenance
 
-| Tarea | Comando |
+| Task | Command |
 | :--- | :--- |
-| Diagnosticar el entorno | `.\scripts\doctor.cmd` |
-| Validar el harness | `.\scripts\validate.cmd` |
-| Regenerar el catálogo de skills | `.\scripts\rebuild-skills.cmd` |
-| Ver el estado de los tickets | `.\scripts\index-tasks.cmd` |
-| Añadir una skill | Crea `skills/<nombre>/SKILL.md` con `name` y `description`; el hook o el rebuild regeneran el catálogo |
-| Añadir una regla de empresa | Un `.md` en `rules/project/` |
-| Añadir un agente o comando | Arrastra `@commands/make-agent.md` |
+| Diagnose the environment | `.\scripts\doctor.cmd` |
+| Validate the harness | `.\scripts\validate.cmd` |
+| Regenerate the skills catalog | `.\scripts\rebuild-skills.cmd` |
+| See ticket status | `.\scripts\index-tasks.cmd` |
+| Add a skill | Create `skills/<nombre>/SKILL.md` with `name` and `description`; the hook or rebuild regenerates the catalog |
+| Add a company rule | A `.md` in `rules/project/` |
+| Add an agent or command | Drag `@commands/make-agent.md` |
 
-En macOS/Linux, usa `pwsh ./scripts/<script>.ps1`.
+On macOS/Linux, use `pwsh ./scripts/<script>.ps1`.
 
-Con el hook activado, el catálogo se **regenera y se añade al commit** solo: no puedes olvidarte de él. En CI, un catálogo desactualizado sí falla (el CI no ejecuta hooks).
+With the hook enabled, the catalog is **regenerated and staged for commit** only: you cannot forget it. In CI, an out-of-date catalog still fails (CI does not run hooks).
 
-La deuda conocida (referencias a archivos que aún no existen) vive en `scripts/faena-known-refs.txt` y hoy está vacía a propósito. Cuando arregles una, **borra su línea**: la validación vuelve a marcarla como nueva si el archivo desaparece.
+Known debt (references to files that do not exist yet) lives in `scripts/faena-known-refs.txt` and is empty on purpose today. When you fix one, **delete its line**: validation will flag it as new again if the file goes missing.
 
 ---
 
-## 🧯 Si algo no funciona
+## 🧯 If something does not work
 
-Empieza por el diagnóstico automático:
+Start with automatic diagnosis:
 
 ```powershell
-.\scripts\doctor.cmd          # añade -Network para probar también el acceso al remoto
+.\scripts\doctor.cmd          # add -Network to also test remote access
 ```
 
-Comprueba repo, PowerShell, git, política de ejecución, hook, catálogo, repositorios clonados, `team-context.md` y backend TLS, y te imprime el comando exacto de cada arreglo.
+It checks repo, PowerShell, git, execution policy, hook, catalog, cloned repos, `team-context.md`, and git TLS backend, and prints the exact fix command for each issue.
 
-Quedan dos casos que dependen de tu entorno o de tu host, y no son automatizables:
+Two cases depend on your environment or host and are not automatable:
 
-| Síntoma | Causa | Solución |
+| Symptom | Cause | Fix |
 | :--- | :--- | :--- |
-| `schannel: AcquireCredentialsHandle failed` al hacer push | Schannel de Windows detrás de proxy o inspección TLS | `git -c http.sslBackend=openssl push origin <rama>` |
-| El agente no sigue el protocolo y `@commands/0-verify-agent.md` devuelve `PROTOCOLO CARGADO: NO` | Tu host no lee ninguno de los 5 adaptadores | Pega el contenido de `PROTOCOL.md` al inicio del chat y repite el smoke test |
+| `schannel: AcquireCredentialsHandle failed` on push | Windows Schannel behind proxy or TLS inspection | `git -c http.sslBackend=openssl push origin <rama>` |
+| The agent does not follow the protocol and `@commands/0-verify-agent.md` returns `PROTOCOLO CARGADO: NO` | Your host does not read any of the 5 adapters | Paste the contents of `PROTOCOL.md` at the start of the chat and rerun the smoke test |
 
-Un caso que ya no es un problema pero conviene entender: `Proyecto/**` está en `.gitignore` **a propósito**, así que las herramientas que respetan gitignore (ripgrep, índices de algunos editores) no lo ven. Por eso el protocolo prohíbe deducir su contenido con `git status` y el validador comprueba que cada repo clonado esté documentado en `project-structure.md`.
-| `git merge` con ruido en `.obsidian/` | Estado del vault de Obsidian | Ya está en `.gitignore`; si añades una herramienta, revisa que no versiones su estado local |
+One case that is no longer a problem but worth understanding: `Proyecto/**` is in `.gitignore` **on purpose**, so tools that respect gitignore (ripgrep, some editor indexes) do not see it. That is why the protocol forbids inferring its contents from `git status` and the validator checks that each cloned repo is documented in `project-structure.md`.
+| `git merge` noise in `.obsidian/` | Obsidian vault state | Already in `.gitignore`; if you add a tool, make sure you do not version its local state |
 
 ---
 
-## 📄 Licencia y estado
+## 📄 License and status
 
-No hay `LICENSE` en el repositorio: es de uso interno. Si vas a compartirlo o publicarlo, añade una licencia antes de hacerlo público.
+There is no `LICENSE` in the repository: it is for internal use. If you plan to share or publish it, add a license before making it public.
 
-El harness se valida a sí mismo en CI (`.github/workflows/validate-faena.yml`) y, si activas el hook, antes de cada commit.
+The harness validates itself in CI (`.github/workflows/validate-faena.yml`) and, if you enable the hook, before each commit.

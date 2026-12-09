@@ -1,18 +1,18 @@
-# OPENCODE.md — Adaptador para OpenCode y modelos locales (Ollama / Qwen)
+# OPENCODE.md — Adapter for OpenCode and local models (Ollama / Qwen)
 
-Fuente única de verdad: [`PROTOCOL.md`](PROTOCOL.md). **Léelo completo antes de actuar.**
+Single source of truth: [`PROTOCOL.md`](PROTOCOL.md). **Read it fully before acting.**
 
-## Notas de este host
+## Host notes
 
-- Los modelos locales tienen contexto corto: lee `PROTOCOL.md` **por secciones**, empezando por §2 (invariantes) y §3 (flujo). No cargues varias skills a la vez.
-- Abre solo el `SKILL.md` del dominio que toca la tarea; los `references/` únicamente si `SKILL.md` los pide para esa tarea.
-- Sé conciso en tus respuestas: menos tokens, más señal.
-- Si no puedes leer un archivo o ejecutar un comando, dilo explícitamente en lugar de suponer su contenido.
+- Local models have a short context: read `PROTOCOL.md` **by sections**, starting with §2 (invariants) and §3 (flow). Do not load several skills at once.
+- Open only the domain `SKILL.md` the task needs; open `references/` only if `SKILL.md` asks for them for that task.
+- Keep answers concise: fewer tokens, more signal.
+- If you cannot read a file or run a command, say so explicitly instead of assuming its contents.
 
-## Atajos
+## Shortcuts
 
-| Necesitas | Lee |
+| Need | Read |
 | :--- | :--- |
-| Invariantes y flujo | `PROTOCOL.md` §2 y §3 |
-| Disciplina TDD | `rules/process-task-list.md` |
-| Skills por dominio | `rules/skills-routing.md` + `skills/README.md` |
+| Invariants and flow | `PROTOCOL.md` §2 and §3 |
+| TDD discipline | `rules/process-task-list.md` |
+| Domain skills | `rules/skills-routing.md` + `skills/README.md` |

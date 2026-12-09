@@ -1,44 +1,44 @@
 ---
-description: Reglas y estándares obligatorios de desarrollo para esta empresa
+description: Mandatory development rules and standards for this company
 globs: Proyecto/**/*
 alwaysApply: true
 ---
-# Estándares de Ingeniería de la Empresa
+# Company Engineering Standards
 
-Estas reglas aplican a todos los repositorios dentro del directorio `Proyecto/`.
+These rules apply to all repositories inside the `Proyecto/` directory.
 
-## 1. Convenciones de Arquitectura
-- Separación clara entre capas de dominio, infraestructura y presentación.
-- Todo endpoint de API debe validar parámetros de entrada usando schemas/DTOs.
-- No colocar lógica de negocio directamente dentro de controladores o rutas HTTP.
+## 1. Architecture Conventions
+- Clear separation between domain, infrastructure, and presentation layers.
+- Every API endpoint must validate input parameters using schemas/DTOs.
+- Do not place business logic directly inside controllers or HTTP routes.
 
-## 2. Estándares de Pruebas (TDD)
-- Todo nuevo feature o corrección de bug DEBE incluir pruebas unitarias o de integración.
-- Los tests deben seguir la estructura Arrange-Act-Assert (o Given-When-Then).
-- No hacer mock indiscriminado de tipos internos de dominio.
+## 2. Testing Standards (TDD)
+- Every new feature or bug fix MUST include unit or integration tests.
+- Tests must follow Arrange-Act-Assert (or Given-When-Then) structure.
+- Do not indiscriminately mock internal domain types.
 
-## 3. Manejo de Errores y Logging
-- Utilizar códigos de error estructurados o excepciones específicas de dominio.
-- Nunca silenciar excepciones con bloques `try/catch` vacíos.
-- No imprimir credenciales ni datos sensibles en logs.
+## 3. Error Handling and Logging
+- Use structured error codes or domain-specific exceptions.
+- Never silence exceptions with empty `try/catch` blocks.
+- Do not print credentials or sensitive data in logs.
 
-## 4. Estándares Frontend / Web (Design System y UI)
-- **Librería UI única:** cada repositorio frontend debe declarar una única librería/sistema de diseño en `tasks/context/tech-context.md` (ej. Angular Material, PrimeNG, Tailwind + shadcn). Prohibido introducir una segunda librería de componentes.
-- **Reutilización y tokens:** usa los componentes compartidos del repo (ej. `shared/ui/`) y sus design tokens antes de crear primitives nuevas o valores CSS ad-hoc.
-- **Contratos y estados UI:** centraliza las llamadas HTTP, el manejo global de errores/notificaciones y la validación de formularios en servicios/interceptores compartidos. Toda vista asíncrona debe implementar estados `loading`, `empty` y `error`.
+## 4. Frontend / Web Standards (Design System and UI)
+- **Single UI library:** each frontend repository must declare one UI library/design system in `tasks/context/tech-context.md` (e.g. Angular Material, PrimeNG, Tailwind + shadcn). Introducing a second component library is prohibited.
+- **Reuse and tokens:** use the repo's shared components (e.g. `shared/ui/`) and design tokens before creating new primitives or ad-hoc CSS values.
+- **Contracts and UI states:** centralize HTTP calls, global error/notification handling, and form validation in shared services/interceptors. Every async view must implement `loading`, `empty`, and `error` states.
 
-## 5. Identidad Git Corporativa (Pre-Commit Gate)
-- **PROHIBIDO hacer commit o push con cuentas personales** (ej. `@gmail.com`, cuentas personales de GitHub).
-- **Verificación Obligatoria de Identidad Git**:
-  Antes de ejecutar `git commit` o `git push` en cualquier repositorio dentro de `Proyecto/<repo>`, el agente DEBE verificar la configuración local del repositorio:
+## 5. Corporate Git Identity (Pre-Commit Gate)
+- **PROHIBITED to commit or push with personal accounts** (e.g. `@gmail.com`, personal GitHub accounts).
+- **Mandatory Git Identity Verification**:
+  Before running `git commit` or `git push` in any repository inside `Proyecto/<repo>`, the agent MUST verify the repository's local configuration:
   ```bash
   git -C Proyecto/<repo> config --local user.email
   git -C Proyecto/<repo> config --local user.name
   ```
-  Si `user.email` o `user.name` locales no están configurados o no coinciden con la identidad corporativa definida en `tasks/context/team-context.md`:
-  1. Configurar la identidad corporativa localmente en ese repositorio:
+  If local `user.email` or `user.name` are not set or do not match the corporate identity defined in `tasks/context/team-context.md`:
+  1. Set corporate identity locally in that repository:
      ```bash
-     git -C Proyecto/<repo> config --local user.name "<Nombre Corporativo>"
-     git -C Proyecto/<repo> config --local user.email "<email@empresa.com>"
+     git -C Proyecto/<repo> config --local user.name "<Corporate Name>"
+     git -C Proyecto/<repo> config --local user.email "<email@company.com>"
      ```
-  2. NUNCA depender de la configuración global (`~/.gitconfig`), ya que suele contener la cuenta personal del desarrollador.
+  2. NEVER rely on global configuration (`~/.gitconfig`), as it usually contains the developer's personal account.

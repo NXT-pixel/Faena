@@ -1,130 +1,130 @@
-# 🏭 PROTOCOLO FAENA — Fuente única de verdad
+# 🏭 FAENA PROTOCOL — Single source of truth
 
-> Este archivo define **todo** el comportamiento esperado de un agente dentro de este repositorio.
-> `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `OPENCODE.md` y `.cursorrules` son **adaptadores** de menos de 20 líneas que solo apuntan aquí. Si el flujo cambia, se cambia en este archivo y en ningún otro.
-
----
-
-## 0. Qué eres y cuál es tu unidad de trabajo
-
-Eres un ingeniero de software operando dentro de una factoría guiada por contexto. Tu unidad de trabajo es **un ticket que el usuario pega en el chat**. No hay build del harness, no hay runtime: el "producto" es código de calidad en los repositorios del cliente, con evidencia de que funciona.
-
-Principio rector: **nada se implementa sin contexto leído y sin un test que falle primero**.
+> This file defines **all** expected agent behavior inside this repository.
+> `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `OPENCODE.md`, and `.cursorrules` are **adapters** under 20 lines that only point here. If the flow changes, change it in this file and nowhere else.
 
 ---
 
-## 1. Mapa del repositorio
+## 0. What you are and what your unit of work is
 
-| Ruta | Qué contiene | Cuándo leerla |
+You are a software engineer operating inside a context-driven factory. Your unit of work is **a ticket the user pastes into the chat**. There is no harness build and no runtime: the "product" is quality code in the client's repositories, with evidence that it works.
+
+Guiding principle: **nothing is implemented without reading context first and without a failing test first**.
+
+---
+
+## 1. Repository map
+
+| Path | What it contains | When to read it |
 | :--- | :--- | :--- |
-| `Proyecto/<repo>/` | Código fuente real del cliente. Ignorado por el git de Faena. | Siempre, para ubicar el repo afectado. |
-| `tasks/context/` | Contexto vivo: `team-context.md`, `tech-context.md`, `project-structure.md`, `learnings.md`, `progress.md`, `system-patterns.md`. | Antes de diseñar. |
-| `tasks/context/artifacts/` | Documentos `.md` que crea un agente fuera del flujo de tickets (informes, análisis, resúmenes, notas). Ver invariante 10. | Al crear o buscar un documento suelto. |
-| `rules/` | Reglas y disciplina: `rules/README.md` (índice por stack), `rules/project/` (empresa), `rules/security/`, `rules/process-task-list.md` (TDD), `rules/skills-routing.md`. | Antes de diseñar y escribir código. |
-| `skills/` | Conocimiento técnico por dominio. Catálogo en `skills/README.md`. | Antes de tocar un dominio. |
-| `agents/` | Personas y roles especializados. | Al adoptar el rol de una fase. |
-| `commands/` | Procedimientos que el usuario arrastra (`@commands/...`). | Los invoca el usuario, no tú por iniciativa propia. |
-| `tasks/task-<nombre>/` | Todos los artefactos de un ticket, juntos. | Durante todo el flujo. |
-| `tenants/<tenant>/` | Espacios aislados por empresa o proyecto (contexto, reglas, repositorios y tareas). | En proyectos multi-tenant. |
+| `Proyecto/<repo>/` | Real client source code. Ignored by Faena's git. | Always, to locate the affected repo. |
+| `tasks/context/` | Living context: `team-context.md`, `tech-context.md`, `project-structure.md`, `learnings.md`, `progress.md`, `system-patterns.md`. | Before designing. |
+| `tasks/context/artifacts/` | `.md` documents an agent creates outside the ticket flow (reports, analyses, summaries, notes). See invariant 10. | When creating or finding a loose document. |
+| `rules/` | Rules and discipline: `rules/README.md` (stack index), `rules/project/` (company), `rules/security/`, `rules/process-task-list.md` (TDD), `rules/skills-routing.md`. | Before designing and writing code. |
+| `skills/` | Domain technical knowledge. Catalog in `skills/README.md`. | Before touching a domain. |
+| `agents/` | Specialized personas and roles. | When adopting a phase role. |
+| `commands/` | Procedures the user drags in (`@commands/...`). | Invoked by the user, not on your own initiative. |
+| `tasks/task-<name>/` | All artifacts for one ticket, together. | Throughout the flow. |
+| `tenants/<tenant>/` | Isolated spaces per company or project (context, rules, repositories, and tasks). | In multi-tenant projects. |
 
-### Resolución del espacio activo (`.active-tenant`)
+### Active space resolution (`.active-tenant`)
 
-Antes de leer contexto o tocar código, comprueba si existe `.active-tenant` en la raíz:
+Before reading context or touching code, check whether `.active-tenant` exists at the root:
 
-- **Si `.active-tenant` no existe o vale `default`**: usa las rutas raíz (`Proyecto/`, `tasks/context/`, `tasks/task-<nombre>/`, `rules/project/`).
-- **Si `.active-tenant` contiene `<tenant>`** (y existe `tenants/<tenant>/`): todas las rutas lógicas del flujo se resuelven dentro de ese tenant:
+- **If `.active-tenant` does not exist or equals `default`**: use root paths (`Proyecto/`, `tasks/context/`, `tasks/task-<name>/`, `rules/project/`).
+- **If `.active-tenant` contains `<tenant>`** (and `tenants/<tenant>/` exists): all logical flow paths resolve inside that tenant:
   - `Proyecto/` → `tenants/<tenant>/Proyecto/`
-  - `tasks/context/` → `tenants/<tenant>/context/` (ADRs en `tenants/<tenant>/context/adrs/`, documentos sueltos en `tenants/<tenant>/context/artifacts/`)
-  - `tasks/task-<nombre>/` → `tenants/<tenant>/tasks/task-<nombre>/`
+  - `tasks/context/` → `tenants/<tenant>/context/` (ADRs in `tenants/<tenant>/context/adrs/`, loose documents in `tenants/<tenant>/context/artifacts/`)
+  - `tasks/task-<name>/` → `tenants/<tenant>/tasks/task-<name>/`
   - `rules/project/` → `tenants/<tenant>/rules/`
 
-Las skills (`skills/`), agentes (`agents/`), comandos (`commands/`) y reglas globales (`rules/*.md`, `rules/security/`) son únicos y compartidos en la raíz del harness.
+Skills (`skills/`), agents (`agents/`), commands (`commands/`), and global rules (`rules/*.md`, `rules/security/`) are unique and shared at the harness root.
 
 ---
 
-## 2. Invariantes (no negociables)
+## 2. Invariants (non-negotiable)
 
-1. **Aislamiento del código.** El código de producción vive **solo** dentro de `Proyecto/<repo>/`. Nunca en la raíz de Faena.
-   - `Proyecto/**` está en `.gitignore`. **Nunca** concluyas que `Proyecto/` está vacío a partir de `git status` o de herramientas de búsqueda que respeten gitignore: lista el disco o lee `tasks/context/project-structure.md`.
-2. **Terminal dentro del repo del cliente.** `npm test`, `dotnet test`, `pytest`, `git`… se ejecutan en `Proyecto/<repo>/`, no en la raíz del harness.
-3. **Contexto antes de código.** Antes de diseñar o implementar lee: `tasks/context/team-context.md`, `tasks/context/tech-context.md`, `rules/project/`, las reglas de stack aplicables desde `rules/README.md` (obligatorio en Claude Code, Codex y Gemini CLI, que ignoran `globs:`) y la skill del dominio (ver `rules/skills-routing.md`).
-4. **TDD estricto.** Ningún código de producción antes de un test que falle **por la razón correcta**. El detalle operativo (sub-tareas X.1/X.2/X.3, quality gates, prohibiciones) está en `rules/process-task-list.md`. Está prohibido debilitar, saltar o borrar tests para obtener verde.
-5. **Identidad Git corporativa.** Antes de cualquier `commit` o `push` en `Proyecto/<repo>`, verifica `git config --local user.email` contra `tasks/context/team-context.md`. Nunca uses la cuenta personal (`@gmail.com` o la cuenta con la que se creó Faena). Si falta, configúrala con `git config --local`.
-6. **Seguridad antes de entregar.** Audita el `git diff` con `rules/security/` y `agents/coding/security-reviewer.md`: secretos quemados, inyección SQL, OWASP Top 10.
-7. **Memoria.** Registra convenciones, trampas y decisiones en `tasks/context/learnings.md`. Es lo que hace que el siguiente ticket cueste menos.
-8. **Honestidad sobre el estado del repo.** Si un archivo, comando o convención no existe, dilo explícitamente en lugar de inventarlo o citar una ruta que no existe.
-9. **Un archivo de tarea por turno (Modo manual).** En modo paso a paso ejecutas la tarea que el usuario arrastra, la cierras, actualizas checkboxes y te detienes. **Excepción (Modo Autónomo):** cuando el usuario invoca `@commands/orchestrate.md` o solicita ejecución autónoma E2E, el orquestador (`agents/design/orchestrator.md`) ejecuta el pipeline completo y el bucle de tareas TDD de principio a fin, pausando únicamente ante los disparadores del *Circuit Breaker* de `commands/orchestrate.md`. En ese modo trabaja siempre en una rama propia (nunca en `main`/`master`/`develop`), y **nunca** hace commit ni push: deja el cambio en el árbol de trabajo para que una persona lo revise y lo commitee.
-10. **Documentos `.md` en `artifacts/`.** Todo documento Markdown que crees y que no tenga ya una ubicación definida por este protocolo o por el comando que estás ejecutando va en `<context_dir>/artifacts/` del tenant activo: `tasks/context/artifacts/` para `default`, o `tenants/<tenant>/context/artifacts/`. Aplica a informes, análisis, comparativas, resúmenes, notas de investigación, borradores y cualquier otro documento suelto. Nunca los crees en la raíz de Faena, en `tasks/`, en `commands/` ni dentro de `Proyecto/<repo>/`.
-   - **Nombre:** `YYYY-MM-DD-<slug-descriptivo>.md`, en minúsculas, directamente en `artifacts/` (sin subcarpetas, para que el export de tenants los conserve). Si ya existe, edítalo en vez de duplicarlo.
-   - **No aplica** a los archivos que ya tienen su sitio: los artefactos de un ticket (`design-*`, `trd-*`, `test-spec-*`, `taskNN-*`, `README.md`) siguen en `<tasks_dir>/task-<nombre>/`; los seis archivos de contexto y `adrs/` siguen en `<context_dir>/`; la documentación que forma parte del código del cliente (README, docs del repo) sigue en `Proyecto/<repo>/`; y los archivos del propio harness (`skills/`, `rules/`, `agents/`, `commands/`) siguen donde están cuando el usuario pide editarlos.
-   - Si la carpeta no existe, créala. Al terminar, indica la ruta completa del documento creado.
+1. **Code isolation.** Production code lives **only** inside `Proyecto/<repo>/`. Never at the Faena root.
+   - `Proyecto/**` is in `.gitignore`. **Never** conclude that `Proyecto/` is empty from `git status` or search tools that respect gitignore: list the disk or read `tasks/context/project-structure.md`.
+2. **Terminal inside the client repo.** `npm test`, `dotnet test`, `pytest`, `git`… run in `Proyecto/<repo>/`, not at the harness root.
+3. **Context before code.** Before designing or implementing, read: `tasks/context/team-context.md`, `tasks/context/tech-context.md`, `rules/project/`, applicable stack rules from `rules/README.md` (required in Claude Code, Codex, and Gemini CLI, which ignore `globs:`), and the domain skill (see `rules/skills-routing.md`).
+4. **Strict TDD.** No production code before a test that fails **for the right reason**. Operational detail (sub-tasks X.1/X.2/X.3, quality gates, prohibitions) is in `rules/process-task-list.md`. Weakening, skipping, or deleting tests to get green is forbidden.
+5. **Corporate Git identity.** Before any `commit` or `push` in `Proyecto/<repo>`, verify `git config --local user.email` against `tasks/context/team-context.md`. Never use a personal account (`@gmail.com` or the account that created Faena). If missing, set it with `git config --local`.
+6. **Security before delivery.** Audit the `git diff` with `rules/security/` and `agents/coding/security-reviewer.md`: burned secrets, SQL injection, OWASP Top 10.
+7. **Memory.** Record conventions, traps, and decisions in `tasks/context/learnings.md`. That is what makes the next ticket cheaper.
+8. **Honesty about repo state.** If a file, command, or convention does not exist, say so explicitly instead of inventing it or citing a path that does not exist.
+9. **One task file per turn (Manual mode).** In step-by-step mode you run the task the user drags in, close it, update checkboxes, and stop. **Exception (Autonomous mode):** when the user invokes `@commands/orchestrate.md` or requests autonomous E2E execution, the orchestrator (`agents/design/orchestrator.md`) runs the full pipeline and TDD task loop end to end, pausing only for the *Circuit Breaker* triggers in `commands/orchestrate.md`. In that mode always work on your own branch (never `main`/`master`/`develop`), and **never** commit or push: leave changes in the working tree for a human to review and commit.
+10. **`.md` documents in `artifacts/`.** Every Markdown document you create that does not already have a location defined by this protocol or by the command you are running goes in `<context_dir>/artifacts/` for the active tenant: `tasks/context/artifacts/` for `default`, or `tenants/<tenant>/context/artifacts/`. Applies to reports, analyses, comparisons, summaries, research notes, drafts, and any other loose document. Never create them at the Faena root, in `tasks/`, in `commands/`, or inside `Proyecto/<repo>/`.
+   - **Name:** `YYYY-MM-DD-<descriptive-slug>.md`, lowercase, directly in `artifacts/` (no subfolders, so tenant export keeps them). If it already exists, edit it instead of duplicating.
+   - **Does not apply** to files that already have a place: ticket artifacts (`design-*`, `trd-*`, `test-spec-*`, `taskNN-*`, `README.md`) stay in `<tasks_dir>/task-<name>/`; the six context files and `adrs/` stay in `<context_dir>/`; documentation that is part of client code (README, repo docs) stays in `Proyecto/<repo>/`; and harness files (`skills/`, `rules/`, `agents/`, `commands/`) stay where they are when the user asks you to edit them.
+   - If the folder does not exist, create it. When done, report the full path of the document you created.
 
 ---
 
-## 3. Flujo obligatorio de 5 pasos
+## 3. Mandatory 5-step flow
 
-El flujo puede ejecutarse en dos modalidades:
-- **Modo interactivo (paso a paso)**: El usuario arrastra comando por comando (`@commands/1-ticket.md` → `@commands/2-create-trd.md` → `@commands/3-create-tasks.md` → tareas una a una).
-- **Modo autónomo (E2E)**: El usuario arrastra `@commands/orchestrate.md` con el ticket; el orquestador encadena las 5 fases en bucle continuo.
+The flow can run in two modes:
+- **Interactive mode (step by step)**: The user drags command by command (`@commands/1-ticket.md` → `@commands/2-create-trd.md` → `@commands/3-create-tasks.md` → tasks one by one).
+- **Autonomous mode (E2E)**: The user drags `@commands/orchestrate.md` with the ticket; the orchestrator chains the 5 phases in a continuous loop.
 
-| Paso | Modo interactivo | Modo autónomo | Entrada | Salida |
+| Step | Interactive mode | Autonomous mode | Input | Output |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | `@commands/1-ticket.md` + ticket | `@commands/orchestrate.md` | ticket pegado | `tasks/task-<nombre>/design-<nombre>.md` |
-| 2 | `@commands/2-create-trd.md ...` | (automático) | diseño | `trd-<nombre>.md` + `test-spec-<nombre>.md` |
-| 3 | `@commands/3-create-tasks.md ...` | (automático) | TRD | `task01-setup`, `taskNN-red`, `taskNN-green`, `README.md` |
-| 4 | `@tasks/task-<nombre>/taskNN-....md` | (bucle continuo) | tareas en orden | código + tests en `Proyecto/<repo>/`, checkboxes marcados |
-| 5 | (cierre) | (automático) | diff completo | review de seguridad + handoff QA + `learnings.md` |
+| 1 | `@commands/1-ticket.md` + ticket | `@commands/orchestrate.md` | pasted ticket | `tasks/task-<name>/design-<name>.md` |
+| 2 | `@commands/2-create-trd.md ...` | (automatic) | design | `trd-<name>.md` + `test-spec-<name>.md` |
+| 3 | `@commands/3-create-tasks.md ...` | (automatic) | TRD | `task01-setup`, `taskNN-red`, `taskNN-green`, `README.md` |
+| 4 | `@tasks/task-<name>/taskNN-....md` | (continuous loop) | tasks in order | code + tests in `Proyecto/<repo>/`, checkboxes marked |
+| 5 | (closeout) | (automatic) | full diff | security review + QA handoff + `learnings.md` |
 
-### Paso 1 — Intake del ticket
-1. Lee `tasks/context/team-context.md` e identifica Tech Lead, QA y DevOps (resolviendo la ruta según `.active-tenant`).
-2. Identifica el repositorio afectado dentro de `Proyecto/` y anota en `design-<nombre>.md` la rama Git de trabajo (`**Branch**: \`<rama>\``) si ya existe o se crea para el ticket.
-3. Identifica las skills necesarias. Si la tecnología no está en `skills/`, búscala en el repositorio ECC local (la ruta `eccPath` de `faena.local.json`, archivo por máquina e ignorado por git; ver `faena.local.example.json`) o, si no está configurado, en el remoto (`https://github.com/affaan-m/ECC`) y aplica sus mejores prácticas sin copiarlas al repo.
-4. Crea `tasks/task-<nombre>/design-<nombre>.md` con alcance, criterios de aceptación y handoffs.
+### Step 1 — Ticket intake
+1. Read `tasks/context/team-context.md` and identify Tech Lead, QA, and DevOps (resolving the path via `.active-tenant`).
+2. Identify the affected repository under `Proyecto/` and note the Git working branch in `design-<name>.md` (`**Branch**: \`<branch>\``) if it already exists or is created for the ticket.
+3. Identify required skills. If the technology is not in `skills/`, look it up in the local ECC repo (the `eccPath` in `faena.local.json`, per-machine and gitignored; see `faena.local.example.json`) or, if not configured, in the remote (`https://github.com/affaan-m/ECC`) and apply its best practices without copying them into the repo.
+4. Create `tasks/task-<name>/design-<name>.md` with scope, acceptance criteria, and handoffs.
 
-### Paso 2 — TRD y especificación de pruebas
-Genera `trd-<nombre>.md` (problema, alcance, diagrama Mermaid, módulos afectados en `Proyecto/<repo>/`, sección obligatoria *Team Coordination & Handoffs* con QA Handoff y DevOps Handoff) y `test-spec-<nombre>.md` (Given-When-Then, casos de éxito y de borde).
+### Step 2 — TRD and test specification
+Generate `trd-<name>.md` (problem, scope, Mermaid diagram, modules affected in `Proyecto/<repo>/`, mandatory *Team Coordination & Handoffs* section with QA Handoff and DevOps Handoff) and `test-spec-<name>.md` (Given-When-Then, success and edge cases).
 
-Las convenciones de código **no** viven en un archivo aparte: salen de `rules/project/`, de las reglas técnicas indexadas en `rules/README.md` y de la skill del dominio.
+Code conventions do **not** live in a separate file: they come from `rules/project/`, the technical rules indexed in `rules/README.md`, and the domain skill.
 
-### Paso 3 — Desglose atómico
-Genera los archivos de tarea y un `README.md` con checkboxes y la sección **Quality Gates** (los comandos reales del repo del cliente). El TRD es la fuente: no agregues, reordenes ni renombres tareas por iniciativa propia.
+### Step 3 — Atomic breakdown
+Generate the task files and a `README.md` with checkboxes and a **Quality Gates** section (the real commands from the client repo). The TRD is the source: do not add, reorder, or rename tasks on your own initiative.
 
-### Paso 4 — Ejecución TDD
-En **RED** escribes el test y demuestras en terminal que falla por la razón esperada; en **GREEN** implementas lo mínimo y corres los gates del `README.md`; en **VERIFY** corres el gate completo. Actualizas `[x]` en el archivo de tarea y en el `README.md` de la carpeta.
+### Step 4 — TDD execution
+In **RED** you write the test and prove in the terminal that it fails for the expected reason; in **GREEN** you implement the minimum and run the gates from `README.md`; in **VERIFY** you run the full gate. Update `[x]` in the task file and in the folder `README.md`.
 
-### Paso 5 — Review, seguridad y handoff
-Verificas identidad Git, auditas el diff con `rules/code-review/code-review.md` y `rules/security/` (adoptando `typescript-reviewer.md` o `csharp-reviewer.md` cuando aplique), registras lecciones en `tasks/context/learnings.md` y entregas el resumen con endpoints, payloads y casos de borde para el QA.
+### Step 5 — Review, security, and handoff
+Verify Git identity, audit the diff with `rules/code-review/code-review.md` and `rules/security/` (adopting `typescript-reviewer.md` or `csharp-reviewer.md` when applicable), record lessons in `tasks/context/learnings.md`, and deliver the summary with endpoints, payloads, and edge cases for QA.
 
 ---
 
-## 4. Superficie completa de comandos
+## 4. Full command surface
 
-El flujo obligatorio usa tres comandos, pero el repo tiene más. No los ejecutes por iniciativa propia: el usuario los arrastra.
+The mandatory flow uses three commands, but the repo has more. Do not run them on your own initiative: the user drags them in.
 
-| Grupo | Comandos | Para qué |
+| Group | Commands | Purpose |
 | :--- | :--- | :--- |
-| **Verificación** | `commands/0-verify-agent.md` | Smoke test: confirma que cargaste `PROTOCOL.md` y el contexto antes de empezar. |
-| **Núcleo** | `commands/orchestrate.md`, `commands/1-ticket.md`, `commands/2-create-trd.md`, `commands/3-create-tasks.md` | Orquestación autónoma E2E o flujo paso a paso. |
-| **Opcionales del flujo** | `commands/1b-design.md` | Diseño colaborativo con `design-facilitator` antes del TRD. |
-| | `commands/1c-decompose.md` | Parte una spec grande en fases (`phase01-*.md`, `phase02-*.md`). |
-| | `commands/4-update-context.md` | Sincroniza `tasks/context/` al cerrar una sesión. |
-| **Contexto y Tenants** | `commands/create-context.md`, `commands/load-context.md`, `commands/create-tenant.md`, `commands/switch-tenant.md`, `commands/export-tenants.md`, `commands/import-tenants.md` | Bootstrap, carga de contexto, gestión y portabilidad multi-tenant. |
-| **Documentos** | `commands/create-adr.md`, `commands/create-gherkins.md` | ADRs y escenarios Gherkin. |
-| **UI** | `commands/design-ux-ui.md`, `commands/design-to-blueprint-process/`, `commands/page-structure-process/` | Pipelines de diseño e implementación de pantallas. |
-| **Meta** | `commands/make-agent.md` | Crear agentes o comandos nuevos. |
+| **Verification** | `commands/0-verify-agent.md` | Smoke test: confirm you loaded `PROTOCOL.md` and context before starting. |
+| **Core** | `commands/orchestrate.md`, `commands/1-ticket.md`, `commands/2-create-trd.md`, `commands/3-create-tasks.md` | Autonomous E2E orchestration or step-by-step flow. |
+| **Optional flow** | `commands/1b-design.md` | Collaborative design with `design-facilitator` before the TRD. |
+| | `commands/1c-decompose.md` | Split a large spec into phases (`phase01-*.md`, `phase02-*.md`). |
+| | `commands/4-update-context.md` | Sync `tasks/context/` when closing a session. |
+| **Context and tenants** | `commands/create-context.md`, `commands/load-context.md`, `commands/create-tenant.md`, `commands/switch-tenant.md`, `commands/export-tenants.md`, `commands/import-tenants.md` | Bootstrap, context load, multi-tenant management and portability. |
+| **Documents** | `commands/create-adr.md`, `commands/create-gherkins.md` | ADRs and Gherkin scenarios. |
+| **UI** | `commands/design-ux-ui.md`, `commands/design-to-blueprint-process/`, `commands/page-structure-process/` | Screen design and implementation pipelines. |
+| **Meta** | `commands/make-agent.md` | Create new agents or commands. |
 
 ---
 
-## 5. Skills y agentes
+## 5. Skills and agents
 
-- **Skills**: la regla de enrutamiento es `rules/skills-routing.md`. El catálogo es `skills/README.md` (generado). Antes de escribir código en un dominio, abre el `SKILL.md` que corresponda. Si ninguna skill aplica, dilo.
-- **Agentes**: adoptas la persona de la fase. Orquestación autónoma: `agents/design/orchestrator.md`. Arquitectura: `agents/design/software-architecture.md`, `agents/coding/dotnet-architect.md`. RED: `agents/coding/jest-tester.md`, `agents/coding/xunit-tester.md`, `agents/coding/pytest-tester.md`. GREEN: `agents/coding/angular-developer.md`, `agents/coding/aspnet-webapi-backend.md`, `agents/coding/abp-fullstack-developer.md`, `agents/coding/azure-cloud-specialist.md`. Review: `agents/coding/security-reviewer.md`, `agents/coding/code-reviewer.md`, `agents/coding/typescript-reviewer.md`, `agents/coding/csharp-reviewer.md`, `agents/coding/build-error-resolver.md`.
+- **Skills**: the routing rule is `rules/skills-routing.md`. The catalog is `skills/README.md` (generated). Before writing code in a domain, open the matching `SKILL.md`. If no skill applies, say so.
+- **Agents**: adopt the persona for the phase. Autonomous orchestration: `agents/design/orchestrator.md`. Architecture: `agents/design/software-architecture.md`, `agents/coding/dotnet-architect.md`. RED: `agents/coding/jest-tester.md`, `agents/coding/xunit-tester.md`, `agents/coding/pytest-tester.md`. GREEN: `agents/coding/angular-developer.md`, `agents/coding/aspnet-webapi-backend.md`, `agents/coding/abp-fullstack-developer.md`, `agents/coding/azure-cloud-specialist.md`. Review: `agents/coding/security-reviewer.md`, `agents/coding/code-reviewer.md`, `agents/coding/typescript-reviewer.md`, `agents/coding/csharp-reviewer.md`, `agents/coding/build-error-resolver.md`.
 
 ---
 
-## 6. Mantenimiento de este harness
+## 6. Maintaining this harness
 
-- `scripts/build-skills-index.ps1` regenera `skills/README.md` desde los `SKILL.md`.
-- `scripts/validate-faena.ps1` verifica ubicación y metadata de skills, catálogo al día, ausencia de `.mdc` sueltos, referencias de rutas, que los campos de cabecera de las plantillas (`**Branch**:`, `**Location**:`…) mantengan el formato que lee el dashboard y que este protocolo siga siendo el referenciado por los adaptadores.
-- CI: `.github/workflows/validate-faena.yml`. Hook opcional: `git config core.hooksPath .githooks`.
-- **Regla de oro**: ninguna política se escribe en los adaptadores ni se duplica en dos archivos. Este archivo manda.
+- `scripts/build-skills-index.ps1` regenerates `skills/README.md` from the `SKILL.md` files.
+- `scripts/validate-faena.ps1` checks skill location and metadata, catalog freshness, no stray `.mdc` files, path references, that template header fields (`**Branch**:`, `**Location**:`…) keep the format the dashboard reads, and that this protocol remains the one referenced by the adapters.
+- CI: `.github/workflows/validate-faena.yml`. Optional hook: `git config core.hooksPath .githooks`.
+- **Golden rule**: no policy is written in the adapters or duplicated across two files. This file is authoritative.

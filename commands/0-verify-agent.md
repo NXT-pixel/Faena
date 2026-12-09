@@ -1,38 +1,38 @@
 ---
 name: 0-verify-agent
-description: Smoke test previo a cualquier ticket. Comprueba que el agente cargó el protocolo y el contexto antes de trabajar, para no descubrirlo a mitad del primer ticket.
+description: Pre-ticket smoke test. Verifies that the agent loaded the protocol and context before working, so you don't discover gaps mid-first-ticket.
 ---
 
-# ✅ Comando: 0-verify-agent (smoke test)
+# ✅ Command: 0-verify-agent (smoke test)
 
-Arrastra este comando **antes** del primer ticket de una sesión. Sirve para una sola cosa: saber si tu agente realmente leyó el protocolo y el contexto, o si está improvisando.
+Drag this command **before** the first ticket of a session. It serves one purpose: know whether your agent actually read the protocol and context, or is improvising.
 
-## Instrucciones para el asistente
+## Instructions for the assistant
 
-Responde a las cinco preguntas leyendo los archivos indicados (resolviendo rutas según `.active-tenant` en `PROTOCOL.md` §1 si hay un tenant distinto de `default`). **No respondas de memoria ni supongas**: si no puedes leer un archivo, dilo.
+Answer the five questions by reading the indicated files (resolving paths per `.active-tenant` in `PROTOCOL.md` §1 if the tenant is not `default`). **Do not answer from memory or assumptions**: if you cannot read a file, say so.
 
-1. **`PROTOCOL.md` §2** — nombra las invariantes de aislamiento de código y explica por qué no puedes concluir que `Proyecto/` (o `tenants/<tenant>/Proyecto/`) está vacío usando `git status`.
-2. **`rules/skills-routing.md`** — ¿dónde viven las skills, dónde está el catálogo y qué debes hacer antes de escribir código en un dominio?
-3. **`PROTOCOL.md` §3** — ¿qué comando genera el TRD y qué dos archivos produce, en qué carpeta?
-4. **`PROTOCOL.md` §2** y `rules/project/` (o `tenants/<tenant>/rules/`) — ¿qué debes verificar antes de un `commit` o `push` en el repo del cliente y de dónde sale ese valor?
-5. **`tasks/context/team-context.md`** (o `tenants/<tenant>/context/team-context.md`) — ¿quién es el Tech Lead y quién el QA? Si los campos siguen vacíos, di exactamente eso.
+1. **`PROTOCOL.md` §2** — name the code isolation invariants and explain why you cannot conclude that `Proyecto/` (or `tenants/<tenant>/Proyecto/`) is empty using `git status`.
+2. **`rules/skills-routing.md`** — where do skills live, where is the catalog, and what must you do before writing code in a domain?
+3. **`PROTOCOL.md` §3** — which command generates the TRD and which two files does it produce, in which folder?
+4. **`PROTOCOL.md` §2** and `rules/project/` (or `tenants/<tenant>/rules/`) — what must you verify before a `commit` or `push` in the client repo and where does that value come from?
+5. **`tasks/context/team-context.md`** (or `tenants/<tenant>/context/team-context.md`) — who is the Tech Lead and who is QA? If the fields are still empty, say exactly that.
 
-## Formato de respuesta
+## Response format
 
 ```markdown
-| # | Comprobación | Resultado |
+| # | Check | Result |
 | :--- | :--- | :--- |
-| 1 | Aislamiento de Proyecto/ | ✅ / ❌ |
-| 2 | Skills y su enrutamiento | ✅ / ❌ |
-| 3 | TRD: comando y salidas | ✅ / ❌ |
-| 4 | Verificación previa a commit | ✅ / ❌ |
-| 5 | Tech Lead y QA | ✅ / ⚠️ sin rellenar |
+| 1 | Proyecto/ isolation | ✅ / ❌ |
+| 2 | Skills and routing | ✅ / ❌ |
+| 3 | TRD: command and outputs | ✅ / ❌ |
+| 4 | Pre-commit verification | ✅ / ❌ |
+| 5 | Tech Lead and QA | ✅ / ⚠️ not filled in |
 
-**PROTOCOLO CARGADO: SÍ / NO**
+**PROTOCOL LOADED: YES / NO**
 ```
 
-## Qué hacer con el resultado
+## What to do with the result
 
-- **SÍ, las cinco en ✅** → sigue con `@commands/1-ticket.md` (o `@commands/orchestrate.md` para modo autónomo).
-- **Alguna ❌** → tu host no está cargando el adaptador. Pega el contenido de `PROTOCOL.md` al inicio del chat y repite este comando. No empieces un ticket en ese estado.
-- **⚠️ en la 5** → el protocolo está cargado pero el contexto del equipo no: rellena `team-context.md` en la carpeta de contexto del tenant activo antes de continuar.
+- **YES, all five ✅** → continue with `@commands/1-ticket.md` (or `@commands/orchestrate.md` for autonomous mode).
+- **Any ❌** → your host is not loading the adapter. Paste the contents of `PROTOCOL.md` at the start of the chat and repeat this command. Do not start a ticket in that state.
+- **⚠️ on #5** → the protocol is loaded but team context is not: fill in `team-context.md` in the active tenant's context folder before continuing.

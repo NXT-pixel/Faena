@@ -641,7 +641,7 @@ features/
   api/
     token_exchange.feature         # API-002, LM-009 (partial)
     scope_retrieval.feature        # LM-009 (partial)
-> Plantilla completa: [`commands/templates/create-gherkins/proposed-file-structure-1.md`](templates/create-gherkins/proposed-file-structure-1.md) - abrela antes de generar esta seccion.
+> Full template: [`commands/templates/create-gherkins/proposed-file-structure-1.md`](templates/create-gherkins/proposed-file-structure-1.md) - open it before generating this section.
 
 ## Chunked Plan Writing Example
 

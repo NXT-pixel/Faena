@@ -1,26 +1,26 @@
-# 🏭 Faena — Adaptador para agentes (`AGENTS.md`)
+# 🏭 Faena — Agent adapter (`AGENTS.md`)
 
-Este repositorio tiene **un solo protocolo**: [`PROTOCOL.md`](PROTOCOL.md), en la raíz.
+This repository has **one protocol**: [`PROTOCOL.md`](PROTOCOL.md), at the root.
 
-**Antes de actuar, lee `PROTOCOL.md` completo.** Ahí están el mapa del repo, las invariantes no negociables (aislamiento de `Proyecto/`, TDD, identidad Git, skills), el flujo de 5 pasos y la superficie completa de comandos.
+**Before acting, read `PROTOCOL.md` fully.** It holds the repo map, non-negotiable invariants (`Proyecto/` isolation, TDD, Git identity, skills), the 5-step flow, and the full command surface.
 
-## Regla de este archivo
+## Rule for this file
 
-No copies reglas aquí. Este archivo es un **adaptador**: si el flujo cambia, se edita `PROTOCOL.md` y este archivo no se toca. `scripts/validate-faena.ps1` falla si este adaptador deja de apuntar a `PROTOCOL.md`.
+Do not copy rules here. This file is an **adapter**: if the flow changes, edit `PROTOCOL.md` and leave this file alone. `scripts/validate-faena.ps1` fails if this adapter stops pointing at `PROTOCOL.md`.
 
-## Notas de este host
+## Host notes
 
-- `AGENTS.md` lo leen automáticamente Cursor, Claude Code, Codex, Gemini CLI, OpenCode y DeepSeek Harness.
-- Los subagentes y delegados **no** heredan este archivo: pásales la ruta (o el contenido) de `PROTOCOL.md`.
-- Los comandos se arrastran al chat: `@commands/...`, `@tasks/task-.../...`.
+- `AGENTS.md` is loaded automatically by Cursor, Claude Code, Codex, Gemini CLI, OpenCode, and DeepSeek Harness.
+- Subagents and delegates do **not** inherit this file: pass them the path (or contents) of `PROTOCOL.md`.
+- Commands are dragged into chat: `@commands/...`, `@tasks/task-.../...`.
 
-## Atajos
+## Shortcuts
 
-| Necesitas | Lee |
+| Need | Read |
 | :--- | :--- |
-| Flujo, fases e invariantes | `PROTOCOL.md` |
-| Disciplina TDD (RED-GREEN-VERIFY) | `rules/process-task-list.md` |
-| Reglas por stack (web, Angular, .NET) | `rules/README.md` |
-| Qué skill usar antes de escribir código | `rules/skills-routing.md` + `skills/README.md` |
-| Estándares de la empresa | `rules/project/` |
-| Organigrama y handoffs | `tasks/context/team-context.md` |
+| Flow, phases, and invariants | `PROTOCOL.md` |
+| TDD discipline (RED-GREEN-VERIFY) | `rules/process-task-list.md` |
+| Stack rules (web, Angular, .NET) | `rules/README.md` |
+| Which skill to use before writing code | `rules/skills-routing.md` + `skills/README.md` |
+| Company standards | `rules/project/` |
+| Org chart and handoffs | `tasks/context/team-context.md` |

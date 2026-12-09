@@ -1,112 +1,113 @@
-# 🛠️ Scripts del harness
+# 🛠️ Harness scripts
 
-Utilidades de mantenimiento, gestión multi-tenant y un dashboard visual en vivo. **Ninguna hace falta para trabajar un ticket**: el flujo por chat no ejecuta scripts.
+Maintenance utilities, multi-tenant management, and a live visual dashboard. **None are required to work a ticket**: the chat flow does not run scripts.
 
 ```powershell
-.\scripts\doctor.cmd           # ¿está bien mi entorno? (con el arreglo de cada aviso)
-.\scripts\validate.cmd         # ¿está íntegro el harness?
-.\scripts\rebuild-skills.cmd   # regenera el catálogo de skills
-.\scripts\index-tasks.cmd      # estado de los tickets en tasks/INDEX.md (local)
-.\scripts\dashboard.cmd        # lanza el dashboard web acompañante en vivo
-.\scripts\create-tenant.cmd    # inicializa un nuevo tenant aislado en tenants/
-.\scripts\switch-tenant.cmd    # consulta o cambia el tenant activo (.active-tenant)
-.\scripts\export-tenants.cmd    # exporta contexto, reglas y preferencias a tenants.local.json
-.\scripts\import-tenants.cmd    # restaura todos los tenants desde tenants.local.json
+.\scripts\doctor.cmd           # is my environment OK? (with the fix for each warning)
+.\scripts\validate.cmd         # is the harness intact?
+.\scripts\rebuild-skills.cmd   # regenerates the skills catalog
+.\scripts\index-tasks.cmd      # ticket status in tasks/INDEX.md (local)
+.\scripts\dashboard.cmd        # launches the live companion web dashboard
+.\scripts\create-tenant.cmd    # initializes a new isolated tenant in tenants/
+.\scripts\switch-tenant.cmd    # query or change the active tenant (.active-tenant)
+.\scripts\export-tenants.cmd    # exports context, rules, and preferences to tenants.local.json
+.\scripts\import-tenants.cmd    # restores all tenants from tenants.local.json
 ```
 
-Los `.cmd` son wrappers de una línea sobre los `.ps1`: **no pasan por la política de ejecución de Windows**, así que son la forma recomendada en Windows. En macOS/Linux, `pwsh ./scripts/<script>.ps1`.
+The `.cmd` files are one-line wrappers over the `.ps1` files: they **do not go through Windows execution policy**, so they are the recommended approach on Windows. On macOS/Linux, `pwsh ./scripts/<script>.ps1`.
 
 ---
 
 ## `doctor.ps1`
 
-Diagnóstico del entorno. No modifica nada: mira y aconseja. Diez comprobaciones:
+Environment diagnosis. It changes nothing: it looks and advises. Ten checks:
 
-| Comprobación | Qué mira |
+| Check | What it inspects |
 | :--- | :--- |
-| `repo-root` | Que estés ejecutando desde un clon de Faena (`PROTOCOL.md` presente) |
-| `powershell` | Versión (7 recomendado; 5.1 funciona) |
-| `git` | Instalado y versión ≥ 2.30 |
-| `exec-policy` | Política **efectiva** de ejecución; avisa si bloquea `.ps1` |
-| `hooks` | Si `core.hooksPath` apunta a `.githooks` |
-| `skills-catalog` | Si `skills/README.md` está al día |
-| `proyecto` | Repositorios clonados en `Proyecto/` |
-| `team-context` | Si `tasks/context/team-context.md` sigue con marcadores de plantilla |
-| `ecc` | Si `faena.local.json` define `eccPath`, que esa carpeta exista y tenga `skills/` |
-| `tls-backend` | Backend TLS de git (avisa si es `schannel`) |
+| `repo-root` | That you are running from a Faena clone (`PROTOCOL.md` present) |
+| `powershell` | Version (7 recommended; 5.1 works) |
+| `git` | Installed and version ≥ 2.30 |
+| `exec-policy` | **Effective** execution policy; warns if it blocks `.ps1` |
+| `hooks` | Whether `core.hooksPath` points to `.githooks` |
+| `skills-catalog` | Whether `skills/README.md` is up to date |
+| `proyecto` | Repositories cloned in `Proyecto/` |
+| `team-context` | Whether `tasks/context/team-context.md` still has template placeholders |
+| `ecc` | If `faena.local.json` defines `eccPath`, that folder exists and has `skills/` |
+| `tls-backend` | Git TLS backend (warns if `schannel`) |
 
-Con `-Network` añade una prueba real de acceso al remoto (`git ls-remote --heads origin`).
+With `-Network` it adds a real remote access test (`git ls-remote --heads origin`).
 
-Sale con código 1 solo si algo es `FAIL`; los avisos (`WARN`) no rompen nada.
+Exits with code 1 only if something is `FAIL`; warnings (`WARN`) do not fail the run.
 
 ## `validate-faena.ps1`
 
-Ocho chequeos, pensados para local y para CI:
+Eight checks, designed for local and CI:
 
-| Chequeo | Qué verifica |
+| Check | What it verifies |
 | :--- | :--- |
-| `skill-location` | Todo `SKILL.md` vive en `skills/<nombre>/` o `skills/project/<nombre>/`, con mayúsculas exactas |
-| `skill-metadata` | Cada skill tiene `name` y `description`, y `name` coincide con su carpeta |
-| `skills-catalog` | `skills/README.md` está al día respecto a los `SKILL.md` |
-| `rules-extension` | No queda ningún `.mdc` fuera de `.cursor/rules/` |
-| `protocol-adapters` | `PROTOCOL.md` existe y los cinco adaptadores lo referencian |
-| `proyecto-visibility` | Cada repositorio presente en `Proyecto/` aparece documentado en `tasks/context/project-structure.md` |
-| `path-references` | Toda ruta `skills/`, `rules/`, `agents/`, `commands/`, `scripts/` o `tasks/context/` citada en la documentación existe, con mayúsculas exactas |
-| `template-metadata` | Los campos de cabecera que lee el dashboard (`Branch`, `Ticket Origen`, `Location`, `Base Commit`…) usan el formato `**Campo**:` en las plantillas del flujo |
+| `skill-location` | Every `SKILL.md` lives in `skills/<nombre>/` or `skills/project/<nombre>/`, with exact casing |
+| `skill-metadata` | Each skill has `name` and `description`, and `name` matches its folder |
+| `skills-catalog` | `skills/README.md` is up to date relative to `SKILL.md` files |
+| `rules-extension` | No `.mdc` files remain outside `.cursor/rules/` |
+| `protocol-adapters` | `PROTOCOL.md` exists and the five adapters reference it |
+| `proyecto-visibility` | Every repository present in `Proyecto/` is documented in `tasks/context/project-structure.md` |
+| `path-references` | Every `skills/`, `rules/`, `agents/`, `commands/`, `scripts/`, or `tasks/context/` path cited in documentation exists, with exact casing |
+| `template-metadata` | Header fields read by the dashboard (`Branch`, `Ticket Origen`, `Location`, `Base Commit`…) use the `**Campo**:` format in flow templates |
 
-Sale con código 1 si algo falla, así que sirve tal cual en un pre-commit o en CI.
+Exits with code 1 if something fails, so it works as-is in pre-commit or CI.
 
-**Qué no revisa**: referencias a carpetas (indistinguibles de prosa como "agents/commands"), rutas absolutas de la máquina, ni los documentos bajo `skills/` que hablan del repo del cliente.
+**What it does not check**: folder references (indistinguishable from prose like "agents/commands"), machine absolute paths, or documents under `skills/` that discuss the client repo.
 
 ## `build-skills-index.ps1`
 
-Regenera la tabla de `skills/README.md` a partir del front matter de cada `SKILL.md`. El catálogo es derivado: no se edita a mano.
+Regenerates the table in `skills/README.md` from each `SKILL.md` front matter. The catalog is derived: do not edit it by hand.
 
 ```powershell
-.\scripts\rebuild-skills.cmd -Check   # no escribe; falla si está desactualizado
+.\scripts\rebuild-skills.cmd -Check   # does not write; fails if out of date
 ```
 
-`-Check` es lo que usa la validación y el CI. Añadir o renombrar una skill sin regenerar rompe el chequeo a propósito.
+`-Check` is what validation and CI use. Adding or renaming a skill without regenerating breaks the check on purpose.
 
 ## `build-tasks-index.ps1`
 
-Genera `tasks/INDEX.md` con una fila por `tasks/task-<nombre>/`: qué artefactos tiene (design, TRD, test-spec, tareas), checkboxes hechos/total y fecha de última modificación.
+Generates `tasks/INDEX.md` with one row per `tasks/task-<nombre>/`: which artifacts it has (design, TRD, test-spec, tasks), done/total checkboxes, and last modified date.
 
 ```powershell
 .\scripts\index-tasks.cmd
 ```
 
-El índice **no se versiona** (está en `.gitignore`): el estado difiere por rama y por máquina, y commitearlo solo produce conflictos. Por eso la validación no lo exige y el CI nunca lo ve.
+The index is **not versioned** (it is in `.gitignore`): status differs by branch and machine, and committing it only causes conflicts. That is why validation does not require it and CI never sees it.
 
 ## `dashboard.cmd` / `Faena-Dashboard.cmd`
 
-Lanza el dashboard web acompañante en vivo (`http://localhost:3333`) para monitorear el progreso de las tareas, los Quality Gates y los logs de ejecución en tiempo real mientras cualquier IA (Claude Code, Codex, Antigravity) trabaja en el repositorio. Ejecutable directamente con doble clic en Windows. Implementado en `scripts/dashboard/server.py`.
+Launches the live companion web dashboard (`http://localhost:3333`) to monitor task progress, Quality Gates, and execution logs in real time while any AI (Claude Code, Codex, Antigravity) works in the repository. Double-click runnable on Windows. Implemented in `scripts/dashboard/server.py`.
 
 ## `faena-known-refs.txt`
-Lista de referencias históricamente rotas que la validación tolera. No es un mecanismo para silenciar errores nuevos: cualquier ruta rota que no esté aquí hace fallar `path-references`. Cuando arregles una, borra su línea. Hoy está vacía a propósito.
+List of historically broken references that validation tolerates. Not a way to silence new errors: any broken path not listed here makes `path-references` fail. When you fix one, delete its line. Empty on purpose today.
 
 ## `common/SkillsCatalog.ps1`
 
-Lógica compartida entre los scripts (lectura de front matter, render del catálogo). No se ejecuta por sí sola.
+Shared logic across scripts (front matter reading, catalog render). Not executed on its own.
 
 ---
 
-## El hook de pre-commit
+## The pre-commit hook
 
-`.githooks/pre-commit` hace dos cosas, en este orden:
+`.githooks/pre-commit` does two things, in this order:
 
-1. **Regenera** `skills/README.md` y, si cambió, lo añade al commit. Así un catálogo desactualizado no llega a CI: se repara en el camino.
-2. **Valida** el harness completo y bloquea el commit si algo está roto.
+1. **Regenerates** `skills/README.md` and, if it changed, stages it for the commit. An out-of-date catalog does not reach CI: it is fixed along the way.
+2. **Validates** the full harness and blocks the commit if something is broken.
 
-## Hooks para Claude Code, Codex CLI y Antigravity
+## Hooks for Cursor, Claude Code, Codex CLI, and Antigravity
 
-Las reglas de `PROTOCOL.md` aplican igual en los tres hosts; la única diferencia es cómo se disparan las guardas automáticas:
+The rules in `PROTOCOL.md` apply the same on all hosts; the only difference is how automatic guards are triggered:
 
-- **Claude Code** (`.claude/settings.json`) y **Codex CLI** (`.codex/hooks.json`): comparten los mismos scripts PowerShell:
-  - `scripts/hooks/pre-bash-guard.ps1` (`PreToolUse` en `Bash`): bloquea `git commit` o `git push` dentro de `Proyecto/` o `tenants/<tenant>/Proyecto/` si falta `git config --local user.email` o si apunta a una cuenta personal.
-  - `scripts/hooks/post-edit-quality.ps1` (`PostToolUse` en `Edit|Write|MultiEdit` de Claude y `apply_patch` de Codex): si editas el harness (`rules/`, `skills/`, `commands/`, `PROTOCOL.md`), actualiza `skills/README.md` y ejecuta `scripts/validate-faena.ps1`; si editas archivos web/frontend en `Proyecto/`, detecta `debugger`, `eval()`/`new Function()`, sinks XSS sin sanitizar, claves privadas, `console.log` y `: any` / `@ts-ignore`.
-  - En **Codex CLI**, la primera vez que abras el repo debes aprobar los hooks del proyecto ejecutando `/hooks` en la CLI.
-- **Antigravity**: no ejecuta `.claude/` ni `.codex/`; sigue `GEMINI.md` + `PROTOCOL.md` (corre `.\scripts\validate.cmd` al editar el harness, verifica `git config --local user.email` antes de commitear y respeta `rules/web.md`).
-- **Todos los hosts al commitear en Faena**: `.githooks/pre-commit` valida el harness completo antes de cualquier commit.
+- **Cursor** (`.cursor/hooks.json`), **Claude Code** (`.claude/settings.json`), and **Codex CLI** (`.codex/hooks.json`): share the same PowerShell scripts:
+  - `scripts/hooks/pre-bash-guard.ps1` (`beforeShellExecution` in Cursor; `PreToolUse`/`Bash` in Claude and Codex): blocks `git commit` or `git push` inside `Proyecto/` or `tenants/<tenant>/Proyecto/` if `git config --local user.email` is missing or points to a personal account.
+  - `scripts/hooks/post-edit-quality.ps1` (`afterFileEdit` in Cursor; `PostToolUse` on Claude’s `Edit|Write|MultiEdit` and Codex’s `apply_patch`): if you edit the harness (`rules/`, `skills/`, `commands/`, `PROTOCOL.md`, `.cursor/`/`.claude/`/`.codex/`), updates `skills/README.md` and runs `scripts/validate-faena.ps1`; if you edit web/frontend files in `Proyecto/`, detects `debugger`, `eval()`/`new Function()`, unsanitized XSS sinks, private keys, `console.log`, and `: any` / `@ts-ignore`.
+  - In **Codex CLI**, the first time you open the repo you must approve project hooks by running `/hooks` in the CLI.
+  - In **Cursor**, project hooks reload when you save `.cursor/hooks.json`; if they do not fire, check the **Hooks** channel or restart Cursor.
+- **Antigravity**: does not run `.cursor/`, `.claude/`, or `.codex/`; follows `GEMINI.md` + `PROTOCOL.md` (runs `.\scripts\validate.cmd` when editing the harness, verifies `git config --local user.email` before committing, and respects `rules/web.md`).
+- **All hosts when committing in Faena**: `.githooks/pre-commit` validates the full harness before any commit.
 
-Actívalo una vez por clon con `git config core.hooksPath .githooks`. En CI no hay hooks: allí un catálogo desactualizado sí falla, que es exactamente lo que se quiere.
+Enable it once per clone with `git config core.hooksPath .githooks`. There are no hooks in CI: there an out-of-date catalog still fails, which is exactly what you want.

@@ -1,221 +1,221 @@
 ---
 name: orchestrate
-description: Orquestador E2E autónomo. Procesa un ticket desde la ingesta hasta el cierre sin intervención manual continua: genera diseño, TRD, especificación de pruebas, desglose atómico de tareas y ejecuta en bucle todas las tareas TDD (RED -> GREEN -> VERIFY) hasta que todos los Quality Gates pasen.
+description: Autonomous E2E orchestrator. Processes a ticket from intake through closure without continuous manual intervention: generates design, TRD, test specification, atomic task breakdown, and runs all TDD tasks (RED -> GREEN -> VERIFY) in a loop until all Quality Gates pass.
 agent: agents/design/orchestrator.md
 tools: Read, Write, Bash, LS
 ---
 
-# 🤖 Comando: orchestrate (Orquestador E2E Autónomo)
+# 🤖 Command: orchestrate (Autonomous E2E Orchestrator)
 
-Usa este comando cuando quieras arrastrar un ticket al chat o pegar su requerimiento y dejar que el orquestador ejecute de principio a fin todo el flujo de Faena de forma autónoma: desde el diseño inicial hasta la implementación completa con Quality Gates verificados en verde.
-
----
-
-## 🎯 Directiva del Orquestador
-
-Cuando el usuario invoque `@commands/orchestrate.md` y proporcione la descripción de un ticket:
-
-1. **NO te detengas a pedir confirmación entre fases** (salvo que se active un disparador del Circuit Breaker / Regla de Parada).
-2. **Aplica rigurosamente todas las invariantes de [PROTOCOL.md](../PROTOCOL.md)**:
-   - **Resolución multi-tenant (`.active-tenant` según [PROTOCOL.md](../PROTOCOL.md) §1)**: al iniciar, resuelve las 4 raíces lógicas:
-     - Si `.active-tenant` no existe o vale `default` (o si el prompt ya especifica `**Tenant**: \`default\``): `<proyecto_dir>` = `Proyecto`, `<context_dir>` = `tasks/context`, `<tasks_dir>` = `tasks`, `<rules_dir>` = `rules/project`.
-     - Si `.active-tenant` contiene `<tenant>` != `default` (o el prompt indica `**Tenant**: \`<tenant>\``): `<proyecto_dir>` = `tenants/<tenant>/Proyecto`, `<context_dir>` = `tenants/<tenant>/context`, `<tasks_dir>` = `tenants/<tenant>/tasks`, `<rules_dir>` = `tenants/<tenant>/rules`.
-   - **Aislamiento de código**: todo cambio de producción vive en `<proyecto_dir>/<repo>/`.
-   - **Terminal en el repo del cliente**: comandos ejecutados dentro de `<proyecto_dir>/<repo>/`.
-   - **Contexto leído antes de actuar**: desde `<context_dir>/`.
-   - **TDD estricto**: test RED antes de código GREEN.
-   - **Quality Gates reales**: nunca inventes comandos ni debilites tests.
-   - **Identidad Git corporativa** configurada en el repo al cierre (`<context_dir>/team-context.md`), para que el commit que haga la persona salga con la cuenta correcta.
-   - **Rama propia, sin commits y sin push**: nunca se trabaja sobre una rama base, y el orquestador **nunca** ejecuta `git commit` ni `git push` (ver *Política Git del modo autónomo*). Los commits los hace siempre una persona.
-   - **Revisión de seguridad** previa al cierre.
-   - **Actualización de memoria** en `<context_dir>/learnings.md`.
+Use this command when you want to drag a ticket into chat or paste its requirement and let the orchestrator run the full Faena flow autonomously from start to finish: from initial design through complete implementation with Quality Gates verified green.
 
 ---
 
-## 🔄 Máquina de Estados (Pipeline de 5 Fases)
+## 🎯 Orchestrator Directive
+
+When the user invokes `@commands/orchestrate.md` and provides a ticket description:
+
+1. **Do NOT stop to ask for confirmation between phases** (unless a Circuit Breaker / Stop Rule trigger fires).
+2. **Apply rigorously all invariants from [PROTOCOL.md](../PROTOCOL.md)**:
+   - **Multi-tenant resolution (`.active-tenant` per [PROTOCOL.md](../PROTOCOL.md) §1)**: at startup, resolve the 4 logical roots:
+     - If `.active-tenant` does not exist or is `default` (or the prompt already specifies `**Tenant**: \`default\``): `<proyecto_dir>` = `Proyecto`, `<context_dir>` = `tasks/context`, `<tasks_dir>` = `tasks`, `<rules_dir>` = `rules/project`.
+     - If `.active-tenant` contains `<tenant>` != `default` (or the prompt indicates `**Tenant**: \`<tenant>\``): `<proyecto_dir>` = `tenants/<tenant>/Proyecto`, `<context_dir>` = `tenants/<tenant>/context`, `<tasks_dir>` = `tenants/<tenant>/tasks`, `<rules_dir>` = `tenants/<tenant>/rules`.
+   - **Code isolation**: all production changes live in `<proyecto_dir>/<repo>/`.
+   - **Terminal in the client repo**: commands run inside `<proyecto_dir>/<repo>/`.
+   - **Context read before acting**: from `<context_dir>/`.
+   - **Strict TDD**: RED test before GREEN code.
+   - **Real Quality Gates**: never invent commands or weaken tests.
+   - **Corporate Git identity** configured in the repo at closure (`<context_dir>/team-context.md`), so the commit the human makes uses the correct account.
+   - **Own branch, no commits, no push**: never work on a base branch, and the orchestrator **never** runs `git commit` or `git push` (see *Autonomous mode Git policy*). Humans always make commits.
+   - **Security review** before closure.
+   - **Memory update** in `<context_dir>/learnings.md`.
+
+---
+
+## 🔄 State Machine (5-Phase Pipeline)
 
 ```mermaid
 flowchart TD
-    A["Ticket pegado en chat"] --> B["Fase 1: Intake y Diseño"]
-    B --> C["Fase 2: TRD y Test Spec"]
-    C --> D["Fase 3: Desglose Atómico de Tareas"]
-    D --> E["Fase 4: Bucle Autónomo TDD"]
+    A["Ticket pasted in chat"] --> B["Phase 1: Intake and Design"]
+    B --> C["Phase 2: TRD and Test Spec"]
+    C --> D["Phase 3: Atomic Task Breakdown"]
+    D --> E["Phase 4: Autonomous TDD Loop"]
     
-    subgraph Bucle["Bucle de Tareas (Loop Autónomo)"]
-        E --> F["Tomar siguiente tarea [ ] de README.md"]
-        F --> G["Adoptar Agente Especialista"]
-        G --> H["RED: Escribir test y verificar fallo esperado"]
-        H --> I["GREEN: Implementar y correr Quality Gate"]
-        I --> J{"¿Pasa Quality Gate?"}
-        J -- Sí --> K["Marcar [x] en tarea y README.md"]
-        K --> L{"¿Quedan tareas pendientes?"}
-        L -- Sí --> F
-        J -- No (1-3 reintentos) --> M["Auto-remediación"]
+    subgraph Bucle["Task Loop (Autonomous Loop)"]
+        E --> F["Take next [ ] task from README.md"]
+        F --> G["Adopt Specialist Agent"]
+        G --> H["RED: Write test and verify expected failure"]
+        H --> I["GREEN: Implement and run Quality Gate"]
+        I --> J{"Quality Gate passes?"}
+        J -- Yes --> K["Mark [x] on task and README.md"]
+        K --> L{"Pending tasks remain?"}
+        L -- Yes --> F
+        J -- No (1-3 retries) --> M["Self-remediation"]
         M --> I
-        J -- No (>3 fallos) --> N["Circuit Breaker: Pausa y Reporte"]
+        J -- No (>3 failures) --> N["Circuit Breaker: Pause and Report"]
     end
     
-    L -- No --> O["Fase 5: Cierre y Handoff"]
+    L -- No --> O["Phase 5: Closure and Handoff"]
     O --> P["verify:full + Git Config + Security Review + learnings.md"]
 ```
 
 ---
 
-### Fase 1: Intake del Ticket y Diseño
+### Phase 1: Ticket Intake and Design
 
-1. **Lectura de contexto corporativo**:
-   - Lee `<context_dir>/team-context.md` (identifica Tech Lead, QA y DevOps).
-   - Lee `<context_dir>/tech-context.md` y `<rules_dir>/company-standards.md` (si existe).
-   - Inspecciona `<proyecto_dir>/` en disco (no con `git status` ni búsquedas que respeten `.gitignore`) para determinar el repositorio afectado (ej. `<proyecto_dir>/growthhacking.PrototypeZero/`) y obtén su rama actual con `git -C <proyecto_dir>/<repo> branch --show-current`. Si hay varios repositorios candidatos y el ticket no permite elegir uno con certeza, activa el **Circuit Breaker** (caso 4) antes de escribir nada.
-   - Aplica la **Política Git del modo autónomo** (abajo): rama de trabajo y commit base. La rama resultante es la que se anota en `**Branch**:`.
-   - Consulta `rules/README.md` (para cargar reglas de stack como `rules/web.md`, `rules/angular.md`, `rules/dotnet.md` — obligatorio en hosts que ignoran `globs:`), `rules/skills-routing.md` y `skills/README.md` para identificar las reglas y skills requeridas.
-2. **Generación de carpeta y diseño**:
-   - Extrae un slug descriptivo en minúsculas (ej. `<tasks_dir>/task-recuperacion-carrito/`).
-   - Crea `<tasks_dir>/task-<nombre>/design-<nombre>.md` siguiendo la estructura estándar de `commands/1-ticket.md`, incluyendo los metadatos de cabecera para sincronización con el dashboard:
-     - `**Ticket Origen**:` (título o ID del ticket), `**Repositorio Afectado**: \`<proyecto_dir>/<repo>/\``, `**Branch**: \`<rama-de-trabajo>\`` y `**Base Commit**: \`<sha>\`` (ver *Política Git del modo autónomo*).
-     - Resumen ejecutivo y objetivos.
-     - Personas y actores (con asignaciones reales de `<context_dir>/team-context.md`).
-     - Criterios de aceptación (Gherkin: Dado-Cuando-Entonces).
-     - Alcance técnico (In Scope / Out of Scope).
-     - Coordinación de equipo (QA Handoff y DevOps Handoff).
-3. **Transición**: Pasa inmediatamente a la **Fase 2** sin esperar input del usuario.
-
----
-
-### Fase 2: TRD y Especificación de Pruebas
-
-1. **Adopción de rol y plantillas**:
-   - Actúa como arquitecto técnico (`agents/design/software-architecture.md` o `agents/coding/dotnet-architect.md` según el stack).
-   - Usa **exactamente** las plantillas de TRD y Test Spec de `commands/2-create-trd.md` (mismas secciones y numeración), para que el resultado sea idéntico al del modo manual. Lo único que se omite es su *Phase 6 — Stop for Review*.
-   - Si se cumple alguno de sus *Edge Cases* (documento Level 1, >15 tareas, varias capas sin fronteras claras) **no esperes la decisión del usuario**: continúa con un único set de tareas y deja la advertencia en el TRD (sección *Summary*) y en el reporte final.
-2. **Generación del TRD (`<tasks_dir>/task-<nombre>/trd-<nombre>.md`)**:
-   - Objetivos y alcance técnico detallado.
-   - Diagramas de arquitectura Mermaid (componentes y flujo).
-   - Responsabilidades de módulos con rutas exactas en `<proyecto_dir>/<repo>/`.
-   - Estrategia de testing (pirámide de pruebas, boundaries mockeables).
-   - **Sección 6 (Task Breakdown)**: Desglose numerado de tareas con archivos a crear/modificar.
-   - **Sección 7 (Team Coordination & Handoffs)**: Handoff a QA y DevOps con nombres de `<context_dir>/team-context.md`.
-3. **Generación de Test Spec (`<tasks_dir>/task-<nombre>/test-spec-<nombre>.md`)**:
-   - Especificaciones Given-When-Then para cada módulo y caso de borde.
-4. **Transición**: Pasa inmediatamente a la **Fase 3** sin esperar input del usuario.
+1. **Corporate context reading**:
+   - Read `<context_dir>/team-context.md` (identify Tech Lead, QA, and DevOps).
+   - Read `<context_dir>/tech-context.md` and `<rules_dir>/company-standards.md` (if it exists).
+   - Inspect `<proyecto_dir>/` on disk (not with `git status` or searches that honor `.gitignore`) to determine the affected repository (e.g. `<proyecto_dir>/growthhacking.PrototypeZero/`) and get its current branch with `git -C <proyecto_dir>/<repo> branch --show-current`. If there are several candidate repositories and the ticket does not allow choosing one with certainty, trigger the **Circuit Breaker** (case 4) before writing anything.
+   - Apply the **Autonomous mode Git policy** (below): working branch and base commit. The resulting branch is what goes in `**Branch**:`.
+   - Consult `rules/README.md` (to load stack rules like `rules/web.md`, `rules/angular.md`, `rules/dotnet.md` — mandatory on hosts that ignore `globs:`), `rules/skills-routing.md`, and `skills/README.md` to identify required rules and skills.
+2. **Folder and design generation**:
+   - Extract a descriptive lowercase slug (e.g. `<tasks_dir>/task-recuperacion-carrito/`).
+   - Create `<tasks_dir>/task-<name>/design-<name>.md` following the standard structure from `commands/1-ticket.md`, including header metadata for dashboard sync:
+     - `**Source Ticket**:` (ticket title or ID), `**Affected Repository**: \`<proyecto_dir>/<repo>/\``, `**Branch**: \`<working-branch>\`` and `**Base Commit**: \`<sha>\`` (see *Autonomous mode Git policy*).
+     - Executive summary and objectives.
+     - Personas and actors (with real assignments from `<context_dir>/team-context.md`).
+     - Acceptance criteria (Gherkin: Given-When-Then).
+     - Technical scope (In Scope / Out of Scope).
+     - Team coordination (QA Handoff and DevOps Handoff).
+3. **Transition**: Move immediately to **Phase 2** without waiting for user input.
 
 ---
 
-### Fase 3: Desglose Atómico de Tareas y README
+### Phase 2: TRD and Test Specification
 
-1. **Generación de archivos de tarea** (plantillas *Setup*, *RED*, *GREEN* y *README* de `commands/3-create-tasks.md`, sin variaciones):
-   - Lee la Sección 6 del TRD y genera los archivos individuales en `<tasks_dir>/task-<nombre>/`:
-     - `task01-setup-<descripcion>.md` (si requiere configuración o baseline).
-     - `taskNN-red-<descripcion>.md` (fase RED: tests que deben fallar).
-     - `taskNN-green-<descripcion>.md` (fase GREEN + VERIFY: implementación y calidad).
-2. **Generación del `README.md` del ticket (`<tasks_dir>/task-<nombre>/README.md`)**:
-   - Cabecera con `**Location**: \`<proyecto_dir>/<repo>/\`` y `**Branch**: \`<rama-git-actual>\`` (el dashboard lee estos campos).
-   - Tabla general de tareas con las columnas de la plantilla (`| Task | Name | Phase | Size | Est. Hours | Dependencies | Agent |`) y agentes que existan en `agents/coding/`.
-   - **Quality Gates obligatorios** (comandos reales verificados en `<proyecto_dir>/<repo>/`; en repos web/frontend incluir `typecheck`, `lint`, `build` y `e2e`/a11y cuando existan en `package.json`):
-     - `verify:quick`: comando de test aislado de la feature (+ `typecheck` si es rápido).
-     - `verify`: suite de pruebas del componente afectado (+ `lint` en frontend).
-     - `verify:full`: `typecheck` + `lint` + build completo + suite de tests (+ `e2e` si aplica).
-   - **Progress Tracking**: Checklist con checkboxes en blanco `- [ ]` para cada tarea.
-3. **Transición**: Pasa inmediatamente a la **Fase 4** sin esperar input del usuario.
+1. **Role adoption and templates**:
+   - Act as technical architect (`agents/design/software-architecture.md` or `agents/coding/dotnet-architect.md` depending on stack).
+   - Use **exactly** the TRD and Test Spec templates from `commands/2-create-trd.md` (same sections and numbering), so the result is identical to manual mode. The only omission is its *Phase 6 — Stop for Review*.
+   - If any of its *Edge Cases* apply (Level 1 document, >15 tasks, several layers without clear boundaries) **do not wait for user decision**: continue with a single task set and leave the warning in the TRD (*Summary* section) and in the final report.
+2. **TRD generation (`<tasks_dir>/task-<name>/trd-<name>.md`)**:
+   - Detailed technical objectives and scope.
+   - Mermaid architecture diagrams (components and flow).
+   - Module responsibilities with exact paths in `<proyecto_dir>/<repo>/`.
+   - Testing strategy (test pyramid, mockable boundaries).
+   - **Section 6 (Task Breakdown)**: Numbered task breakdown with files to create/modify.
+   - **Section 7 (Team Coordination & Handoffs)**: QA and DevOps handoff with names from `<context_dir>/team-context.md`.
+3. **Test Spec generation (`<tasks_dir>/task-<name>/test-spec-<name>.md`)**:
+   - Given-When-Then specifications for each module and edge case.
+4. **Transition**: Move immediately to **Phase 3** without waiting for user input.
 
 ---
 
-### Fase 4: Bucle Autónomo TDD (Ejecución de Tareas)
+### Phase 3: Atomic Task Breakdown and README
 
-El orquestador procesa secuencialmente todas las tareas pendientes del `README.md`:
+1. **Task file generation** (*Setup*, *RED*, *GREEN*, and *README* templates from `commands/3-create-tasks.md`, no variations):
+   - Read Section 6 of the TRD and generate individual files under `<tasks_dir>/task-<name>/`:
+     - `task01-setup-<description>.md` (if configuration or baseline is required).
+     - `taskNN-red-<description>.md` (RED phase: tests that must fail).
+     - `taskNN-green-<description>.md` (GREEN + VERIFY phase: implementation and quality).
+2. **Ticket `README.md` generation (`<tasks_dir>/task-<name>/README.md`)**:
+   - Header with `**Location**: \`<proyecto_dir>/<repo>/\`` and `**Branch**: \`<current-git-branch>\`` (the dashboard reads these fields).
+   - General task table with template columns (`| Task | Name | Phase | Size | Est. Hours | Dependencies | Agent |`) and agents that exist under `agents/coding/`.
+   - **Mandatory Quality Gates** (real commands verified in `<proyecto_dir>/<repo>/`; for web/frontend repos include `typecheck`, `lint`, `build`, and `e2e`/a11y when present in `package.json`):
+     - `verify:quick`: isolated feature test command (+ `typecheck` if fast).
+     - `verify`: test suite for the affected component (+ `lint` on frontend).
+     - `verify:full`: `typecheck` + `lint` + full build + test suite (+ `e2e` if applicable).
+   - **Progress Tracking**: Checklist with blank checkboxes `- [ ]` for each task.
+3. **Transition**: Move immediately to **Phase 4** without waiting for user input.
+
+---
+
+### Phase 4: Autonomous TDD Loop (Task Execution)
+
+The orchestrator processes sequentially all pending tasks from `README.md`:
 
 ```
-Mientras existan tareas con "- [ ]" en <tasks_dir>/task-<nombre>/README.md:
-  1. Identificar la siguiente tarea pendiente (ej. task01, task02-red, task03-green).
-  2. Leer el archivo de la tarea y el agente recomendado en su frontmatter o tabla.
-  3. Ejecutar la disciplina TDD correspondiente:
+While tasks with "- [ ]" exist in <tasks_dir>/task-<name>/README.md:
+  1. Identify the next pending task (e.g. task01, task02-red, task03-green).
+  2. Read the task file and the recommended agent in its frontmatter or table.
+  3. Execute the corresponding TDD discipline:
 ```
 
-#### Para tareas SETUP (`task01-setup-*.md`):
-- Configurar rutas, dependencias o baseline en `<proyecto_dir>/<repo>/`.
-- Ejecutar el comando de verificación baseline.
+#### For SETUP tasks (`task01-setup-*.md`):
+- Configure paths, dependencies, or baseline in `<proyecto_dir>/<repo>/`.
+- Run the baseline verification command.
 
-#### Para tareas RED (`taskNN-red-*.md`) — sub-tarea X.1:
-- Adoptar el agente de pruebas (ej. `agents/coding/xunit-tester.md`, `agents/coding/jest-tester.md`, `agents/coding/pytest-tester.md`).
-- Escribir el test en `<proyecto_dir>/<repo>/` siguiendo `test-spec-*.md`.
-- Ejecutar el test de forma aislada en la terminal dentro de `<proyecto_dir>/<repo>/`.
-- **Validar fallo esperado**: El test DEBE fallar por ausencia de la implementación requerida (no por syntax error, imports rotos ajenos o fallo de compilación previo).
-- Registrar la salida del fallo en el archivo de la tarea.
-- **Criterio de cierre RED**: la tarea se marca `[x]` cuando el test falla por la razón esperada. En RED **no** se exige que pase ningún Quality Gate (fallaría por diseño). Si el test pasa de inmediato o falla por otra razón, corrige el test (nunca el requisito) con hasta 3 intentos; después, Circuit Breaker.
+#### For RED tasks (`taskNN-red-*.md`) — sub-task X.1:
+- Adopt the testing agent (e.g. `agents/coding/xunit-tester.md`, `agents/coding/jest-tester.md`, `agents/coding/pytest-tester.md`).
+- Write the test in `<proyecto_dir>/<repo>/` following `test-spec-*.md`.
+- Run the test in isolation in the terminal inside `<proyecto_dir>/<repo>/`.
+- **Validate expected failure**: The test MUST fail due to missing required implementation (not syntax error, unrelated broken imports, or prior compilation failure).
+- Record the failure output in the task file.
+- **RED closure criterion**: the task is marked `[x]` when the test fails for the expected reason. In RED **no** Quality Gate is required to pass (by design it would fail). If the test passes immediately or fails for another reason, fix the test (never the requirement) with up to 3 attempts; then Circuit Breaker.
 
-#### Para tareas GREEN (`taskNN-green-*.md`) — sub-tareas X.2 y X.3:
-- Adoptar el agente de implementación (ej. `agents/coding/aspnet-webapi-backend.md`, `agents/coding/angular-developer.md`, etc.).
-- Escribir el código mínimo necesario para satisfacer el test en `<proyecto_dir>/<repo>/`.
-- Ejecutar el test del ticket para confirmar que pasa a verde.
-- X.2: ejecutar `verify:quick` del `README.md`.
-- X.3 (VERIFY): ejecutar `verify` del `README.md`; en la última tarea GREEN, también `verify:full`.
+#### For GREEN tasks (`taskNN-green-*.md`) — sub-tasks X.2 and X.3:
+- Adopt the implementation agent (e.g. `agents/coding/aspnet-webapi-backend.md`, `agents/coding/angular-developer.md`, etc.).
+- Write the minimum code needed to satisfy the test in `<proyecto_dir>/<repo>/`.
+- Run the ticket test to confirm it turns green.
+- X.2: run `verify:quick` from `README.md`.
+- X.3 (VERIFY): run `verify` from `README.md`; on the last GREEN task, also `verify:full`.
 
-#### Finalización de cada tarea:
-- Si se cumple el criterio de cierre de la tarea (RED: falla esperada registrada; SETUP/GREEN: gates en verde con su salida pegada):
-  1. Marcar `[x]` dentro del archivo de la tarea `<tasks_dir>/task-<nombre>/taskNN-*.md`.
-  2. Marcar `[x]` en el `<tasks_dir>/task-<nombre>/README.md` del ticket.
-  3. **Avanzar automáticamente a la siguiente tarea sin detenerse ni pedir confirmación.**
-
----
-
-## 🌿 Política Git del Modo Autónomo
-
-Se aplica al final de la Fase 1, antes de tocar código:
-
-1. **Rama de trabajo.** Lee `**Prefijo de rama**` en `<context_dir>/team-context.md` (por defecto `feature/`) y la convención de ramas de `<rules_dir>/company-standards.md` si existe (esa manda).
-   - Si la rama actual es base (`main`, `master`, `develop`, `dev`, `trunk`, `release/*`) o está en *detached HEAD*: `git -C <proyecto_dir>/<repo> checkout -b <prefijo><slug>` (si ya existe, `git checkout <prefijo><slug>`).
-   - Si ya estás en una rama de feature, úsala tal cual.
-   - Si el árbol de trabajo tiene cambios sin commitear que no son del ticket, **no** cambies de rama: Circuit Breaker (caso 3).
-2. **Commit base.** Guarda `git -C <proyecto_dir>/<repo> rev-parse HEAD` en el `design-<nombre>.md` como `**Base Commit**: \`<sha>\``. Es la referencia de la auditoría de la Fase 5 y permite a la persona que revisa ver todo el cambio con `git diff <sha>`.
-3. **Sin commits.** El orquestador **nunca** ejecuta `git commit` (ni `git add` para preparar uno). Todo el cambio queda en el árbol de trabajo de la rama del ticket para revisión humana.
-4. **Nunca push, nunca PR, nunca reescritura de historia** (`push`, `rebase`, `reset`, `commit --amend`, `stash`).
+#### Completing each task:
+- If the task closure criterion is met (RED: expected failure recorded; SETUP/GREEN: gates green with output pasted):
+  1. Mark `[x]` inside the task file `<tasks_dir>/task-<name>/taskNN-*.md`.
+  2. Mark `[x]` in the ticket `<tasks_dir>/task-<name>/README.md`.
+  3. **Automatically advance to the next task without stopping or asking for confirmation.**
 
 ---
 
-## 🛑 Circuit Breaker (Regla de Parada y Control de Fallos)
+## 🌿 Autonomous Mode Git Policy
 
-El orquestador interrumpe la ejecución autónoma y solicita intervención humana **ÚNICAMENTE** en estos casos:
+Applies at the end of Phase 1, before touching code:
 
-1. **Fallo persistente de Quality Gate**:
-   - El orquestador tiene hasta **3 intentos de auto-remediación** para corregir un fallo de compilación o de test en una tarea GREEN.
-   - Si tras 3 intentos el Quality Gate sigue fallando, **DETENERSE**, presentar el log de error exacto y pedir instrucciones.
-2. **Regla *When Tests Disagree* ([rules/process-task-list.md](../rules/process-task-list.md#when-tests-disagree-pause-and-report))**:
-   - Si dos tests entran en contradicción directa sobre el comportamiento de negocio.
-   - Si las expectativas del test violan el esquema, DTOs o la arquitectura definida en el TRD.
-3. **Bloqueo externo**: Falta de credenciales, secretos inexistentes, comandos de repo ausentes (un gate del `README.md` que el repo no define), o cambios ajenos sin commitear en el repo.
-4. **Ambigüedad de destino**: no se puede determinar con certeza el repositorio afectado dentro de `<proyecto_dir>/`.
-
----
-
-### Fase 5: Cierre, Auditoría de Seguridad y Handoff
-
-Una vez marcadas todas las tareas `[x]` en el `README.md`:
-
-1. **Quality Gate Final**: Ejecutar `verify:full` en `<proyecto_dir>/<repo>/` y confirmar código de salida 0.
-2. **Verificación de Identidad Git**:
-   - Comprobar `git config --local user.email` dentro de `<proyecto_dir>/<repo>/` contra el correo corporativo indicado en `<context_dir>/team-context.md`, porque la persona hará el commit y el push desde esa misma configuración.
-   - Si falta, configurarlo con `git config --local`.
-3. **Auditoría de Código y Seguridad**:
-   - Inspeccionar `git diff <Base Commit>` (incluye archivos nuevos: revisa también `git status --porcelain`) contra `rules/code-review/code-review.md`, `rules/security/security.md` y con la perspectiva de `agents/coding/security-reviewer.md` (más `agents/coding/typescript-reviewer.md` o `agents/coding/csharp-reviewer.md` según el stack). Las correcciones se dejan en el árbol de trabajo, igual que el resto del cambio.
-   - Verificar: sin secretos quemados, sin SQL injection, sin XSS (`innerHTML`/`dangerouslySetInnerHTML`/`bypassSecurityTrust*`), sin bypass de autorizaciones, sin `any`/`@ts-ignore`, sin prints de depuración, y cumplimiento de a11y/estados UI si hubo cambios web.
-4. **Memoria y Aprendizaje**:
-   - Registrar cualquier convención, trampa resuelta o ajuste técnico en `<context_dir>/learnings.md`.
-5. **Reporte Consolidado al Usuario**:
-   - Presentar el resumen ejecutivo final:
-     - Rama de trabajo y commit base (el cambio queda sin commitear, listo para revisión).
-     - Archivos modificados y creados en `<proyecto_dir>/<repo>/`.
-     - Comandos sugeridos para que la persona revise y publique: `git -C <proyecto_dir>/<repo> diff <Base Commit>`, luego su propio `git add` / `git commit` y `git push -u origin <rama>`.
-     - Evidencia de Quality Gates en verde.
-     - Sección de **QA Handoff** lista para copiar (endpoints, payloads, escenarios clave).
-     - Sección de **DevOps Handoff** (si aplica).
+1. **Working branch.** Read `**Branch prefix**` in `<context_dir>/team-context.md` (default `feature/`) and branch convention from `<rules_dir>/company-standards.md` if it exists (that takes precedence).
+   - If the current branch is base (`main`, `master`, `develop`, `dev`, `trunk`, `release/*`) or in *detached HEAD*: `git -C <proyecto_dir>/<repo> checkout -b <prefix><slug>` (if it already exists, `git checkout <prefix><slug>`).
+   - If you are already on a feature branch, use it as-is.
+   - If the working tree has uncommitted changes unrelated to the ticket, **do not** switch branches: Circuit Breaker (case 3).
+2. **Base commit.** Save `git -C <proyecto_dir>/<repo> rev-parse HEAD` in `design-<name>.md` as `**Base Commit**: \`<sha>\``. It is the Phase 5 audit reference and lets the reviewer see the full change with `git diff <sha>`.
+3. **No commits.** The orchestrator **never** runs `git commit` (nor `git add` to stage one). All changes stay in the working tree on the ticket branch for human review.
+4. **Never push, never PR, never history rewrite** (`push`, `rebase`, `reset`, `commit --amend`, `stash`).
 
 ---
 
-## 💡 Modo Subagentes (Recomendado para Contextos Grandes)
+## 🛑 Circuit Breaker (Stop Rule and Failure Control)
 
-Si el entorno soporta subagentes (como Antigravity / Claude Code / Swarms):
-- El Orquestador actúa como coordinador central.
-- Para cada tarea `taskNN`, delega la ejecución de la tarea a un subagente worker dedicado con contexto limpio.
-- Los subagentes **no** heredan `CLAUDE.md`/`AGENTS.md`: pásale al worker las rutas de `PROTOCOL.md`, `rules/process-task-list.md`, el `README.md` del ticket (sección **Quality Gates**), el TRD, el test spec, el archivo de tarea y las raíces resueltas (`<proyecto_dir>`, `<context_dir>`, `<rules_dir>`).
-- El worker ejecuta solo esa tarea en `<proyecto_dir>/<repo>/`, corre sus gates y devuelve el resultado con la salida de terminal. El coordinador es quien marca `[x]` en el archivo de tarea y en el `README.md`, para que no haya dos escritores del mismo checklist.
-- Esto garantiza **cero contaminación de contexto** y máxima precisión en tickets con muchas tareas.
+The orchestrator interrupts autonomous execution and requests human intervention **ONLY** in these cases:
+
+1. **Persistent Quality Gate failure**:
+   - The orchestrator has up to **3 self-remediation attempts** to fix a compilation or test failure on a GREEN task.
+   - If after 3 attempts the Quality Gate still fails, **STOP**, present the exact error log, and ask for instructions.
+2. **When Tests Disagree rule** ([rules/process-task-list.md](../rules/process-task-list.md#when-tests-disagree-pause-and-report)):
+   - If two tests directly contradict each other on business behavior.
+   - If test expectations violate the schema, DTOs, or architecture defined in the TRD.
+3. **External blocker**: Missing credentials, nonexistent secrets, missing repo commands (a `README.md` gate the repo does not define), or unrelated uncommitted changes in the repo.
+4. **Target ambiguity**: the affected repository within `<proyecto_dir>/` cannot be determined with certainty.
+
+---
+
+### Phase 5: Closure, Security Audit, and Handoff
+
+Once all tasks are marked `[x]` in `README.md`:
+
+1. **Final Quality Gate**: Run `verify:full` in `<proyecto_dir>/<repo>/` and confirm exit code 0.
+2. **Git Identity Verification**:
+   - Check `git config --local user.email` inside `<proyecto_dir>/<repo>/` against the corporate email in `<context_dir>/team-context.md`, because the human will commit and push from that same configuration.
+   - If missing, set it with `git config --local`.
+3. **Code and Security Audit**:
+   - Inspect `git diff <Base Commit>` (includes new files: also review `git status --porcelain`) against `rules/code-review/code-review.md`, `rules/security/security.md`, and with the perspective of `agents/coding/security-reviewer.md` (plus `agents/coding/typescript-reviewer.md` or `agents/coding/csharp-reviewer.md` depending on stack). Fixes stay in the working tree, like the rest of the change.
+   - Verify: no hardcoded secrets, no SQL injection, no XSS (`innerHTML`/`dangerouslySetInnerHTML`/`bypassSecurityTrust*`), no authorization bypass, no `any`/`@ts-ignore`, no debug prints, and a11y/UI state compliance if there were web changes.
+4. **Memory and Learning**:
+   - Record any convention, resolved pitfall, or technical adjustment in `<context_dir>/learnings.md`.
+5. **Consolidated Report to the User**:
+   - Present the final executive summary:
+     - Working branch and base commit (change remains uncommitted, ready for review).
+     - Files modified and created in `<proyecto_dir>/<repo>/`.
+     - Suggested commands for the human to review and publish: `git -C <proyecto_dir>/<repo> diff <Base Commit>`, then their own `git add` / `git commit` and `git push -u origin <branch>`.
+     - Evidence of Quality Gates green.
+     - **QA Handoff** section ready to copy (endpoints, payloads, key scenarios).
+     - **DevOps Handoff** section (if applicable).
+
+---
+
+## 💡 Subagent Mode (Recommended for Large Contexts)
+
+If the environment supports subagents (such as Antigravity / Claude Code / Swarms):
+- The Orchestrator acts as central coordinator.
+- For each `taskNN`, delegate task execution to a dedicated worker subagent with clean context.
+- Subagents **do not** inherit `CLAUDE.md`/`AGENTS.md`: pass the worker paths to `PROTOCOL.md`, `rules/process-task-list.md`, the ticket `README.md` (**Quality Gates** section), TRD, test spec, task file, and resolved roots (`<proyecto_dir>`, `<context_dir>`, `<rules_dir>`).
+- The worker runs only that task in `<proyecto_dir>/<repo>/`, runs its gates, and returns the result with terminal output. The coordinator marks `[x]` in the task file and `README.md`, so there are not two writers on the same checklist.
+- This ensures **zero context contamination** and maximum precision on tickets with many tasks.

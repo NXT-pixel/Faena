@@ -1,44 +1,44 @@
 ---
-description: Estándares transversales de calidad, accesibilidad, seguridad y rendimiento para cualquier desarrollo web/frontend (HTML, CSS, TypeScript, React, Next.js, Angular, Vue).
+description: Cross-cutting quality, accessibility, security, and performance standards for any web/frontend development (HTML, CSS, TypeScript, React, Next.js, Angular, Vue).
 globs: **/*.html, **/*.css, **/*.scss, **/*.ts, **/*.tsx, **/*.js, **/*.jsx, **/*.vue
 alwaysApply: false
 ---
 
 # Web & Frontend Standards
 
-Regla transversal para cualquier código web en `Proyecto/`. Para detalles específicos de framework, combínala con `rules/angular.md` + `rules/security/angular-security.md` (Angular) o `skills/frontend-patterns/SKILL.md` + `skills/frontend-a11y/SKILL.md` (React/Next.js).
+Cross-cutting rule for any web code in `Proyecto/`. For framework-specific details, combine it with `rules/angular.md` + `rules/security/angular-security.md` (Angular) or `skills/frontend-patterns/SKILL.md` + `skills/frontend-a11y/SKILL.md` (React/Next.js).
 
-## 1. HTML Semántico y Accesibilidad (A11y)
+## 1. Semantic HTML and Accessibility (A11y)
 
-- **Elementos nativos primero:** usa `<button type="button|submit">` para acciones y `<a href>` para navegación. Prohibido usar `<div>` o `<span>` clickables sin `role`, `tabindex="0"` y soporte de teclado (`Enter`/`Space`).
-- **Jerarquía y landmarks:** una única etiqueta `<main>`, encabezados en orden (`<h1>` → `<h2>` → `<h3>`, sin saltar niveles) y `<nav>`, `<header>`, `<footer>` cuando corresponda.
-- **Formularios accesibles:** todo `<input>`, `<select>` y `<textarea>` debe tener `<label for="...">` (o `aria-label` si no hay etiqueta visible), mensajes de error vinculados con `aria-describedby` y estado `aria-invalid` cuando falle la validación.
-- **Teclado y foco:** todo flujo debe completarse con teclado (`Tab`, `Shift+Tab`, `Escape` en modales/menús). Nunca elimines `outline` sin un reemplazo visible con `:focus-visible`.
-- **Medios:** `alt` descriptivo en imágenes informativas y `alt=""` en decorativas.
+- **Native elements first:** use `<button type="button|submit">` for actions and `<a href>` for navigation. Do not use clickable `<div>` or `<span>` without `role`, `tabindex="0"`, and keyboard support (`Enter`/`Space`).
+- **Hierarchy and landmarks:** a single `<main>` label, headings in order (`<h1>` → `<h2>` → `<h3>`, no skipped levels), and `<nav>`, `<header>`, `<footer>` when appropriate.
+- **Accessible forms:** every `<input>`, `<select>`, and `<textarea>` must have `<label for="...">` (or `aria-label` if there is no visible label), error messages linked with `aria-describedby`, and `aria-invalid` state when validation fails.
+- **Keyboard and focus:** every flow must be completable with the keyboard (`Tab`, `Shift+Tab`, `Escape` in modals/menus). Never remove `outline` without a visible replacement using `:focus-visible`.
+- **Media:** descriptive `alt` on informative images and `alt=""` on decorative ones.
 
-## 2. CSS, Design System y Estados de UI
+## 2. CSS, Design System, and UI States
 
-- **Tokens del proyecto primero:** usa las variables CSS, utilidades del tema o componentes del sistema de diseño definido en `rules/project/company-standards.md` o `tasks/context/tech-context.md`. No introduzcas colores hex, tipografías ni espaciados arbitrarios si existe un token.
-- **Sin mezclar librerías UI:** respeta la librería única de componentes del repositorio; reutiliza componentes compartidos antes de crear primitives nuevas.
-- **Todos los estados obligatorios:** toda vista o componente asíncrono/interactivo debe contemplar `loading` (skeleton/spinner), `empty`, `error` (con mensaje accionable o retry), `disabled` y `focus-visible`.
-- **Layout moderno y responsivo:** prioriza CSS Grid/Flexbox, unidades relativas (`rem`, `%`, `dvh`) y diseño mobile-first. Evita `!important`, `z-index` mágicos y estilos inline dinámicos salvo valores calculados en runtime.
+- **Project tokens first:** use the CSS variables, theme utilities, or design system components defined in `rules/project/company-standards.md` or `tasks/context/tech-context.md`. Do not introduce arbitrary hex colors, typefaces, or spacing if a token exists.
+- **No mixing UI libraries:** respect the repository's single component library; reuse shared components before creating new primitives.
+- **All states required:** every async/interactive view or component must handle `loading` (skeleton/spinner), `empty`, `error` (with actionable message or retry), `disabled`, and `focus-visible`.
+- **Modern, responsive layout:** prefer CSS Grid/Flexbox, relative units (`rem`, `%`, `dvh`), and mobile-first design. Avoid `!important`, magic `z-index`, and dynamic inline styles except for runtime-calculated values.
 
-## 3. Seguridad Web en Cliente
+## 3. Client-Side Web Security
 
-- **Prevención de XSS:** prohibido usar `innerHTML`, `outerHTML`, `document.write`, `dangerouslySetInnerHTML` o `bypassSecurityTrust*` con datos no sanitizados.
-- **Links externos:** todo enlace con `target="_blank"` debe incluir `rel="noopener noreferrer"`.
-- **Validación en ambos lados:** la validación en cliente mejora UX, nunca reemplaza la validación en servidor.
-- **Sin secretos en el bundle:** ninguna API key privada, secreto o credencial en código cliente o variables públicas (`NEXT_PUBLIC_*`, `VITE_*`, `environment.ts` de producción).
+- **XSS prevention:** do not use `innerHTML`, `outerHTML`, `document.write`, `dangerouslySetInnerHTML`, or `bypassSecurityTrust*` with unsanitized data.
+- **External links:** every link with `target="_blank"` must include `rel="noopener noreferrer"`.
+- **Validation on both sides:** client validation improves UX; it never replaces server validation.
+- **No secrets in the bundle:** no private API keys, secrets, or credentials in client code or public variables (`NEXT_PUBLIC_*`, `VITE_*`, production `environment.ts`).
 
-## 4. Rendimiento y Core Web Vitals
+## 4. Performance and Core Web Vitals
 
-- **Evita CLS (Layout Shift):** define `width`/`height` o `aspect-ratio` en imágenes, embeds y skeletons.
-- **Carga diferida:** aplica lazy loading a rutas de features, modales pesados y gráficos; optimiza imágenes con el mecanismo nativo del framework (`NgOptimizedImage`, `next/image`, `loading="lazy"`).
-- **Higiene reactiva y memoria:** limpia suscripciones, `EventListener`, `IntersectionObserver` y `setInterval`/`setTimeout` al destruir el componente.
-- **Red eficiente:** evita waterfalls o fetches duplicados en cascada; cancela o ignora respuestas obsoletas en búsquedas/filtros (`AbortController` o operadores cancelables).
+- **Avoid CLS (Layout Shift):** set `width`/`height` or `aspect-ratio` on images, embeds, and skeletons.
+- **Lazy loading:** apply lazy loading to feature routes, heavy modals, and charts; optimize images with the framework's native mechanism (`NgOptimizedImage`, `next/image`, `loading="lazy"`).
+- **Reactive hygiene and memory:** clean up subscriptions, `EventListener`, `IntersectionObserver`, and `setInterval`/`setTimeout` when destroying the component.
+- **Efficient network:** avoid waterfall or duplicate cascading fetches; cancel or ignore stale responses in search/filter (`AbortController` or cancellable operators).
 
-## 5. TypeScript, Contratos y Calidad
+## 5. TypeScript, Contracts, and Quality
 
-- **Tipado estricto:** prohibido `any` o `@ts-ignore` en código de producción; usa `unknown` + type narrowing o schemas de validación (ej. Zod) en bordes externos (respuestas API, query params, `localStorage`).
-- **Separación de responsabilidades:** mantén los componentes enfocados en presentación e interacción; extrae lógica de negocio y llamadas HTTP a servicios/hooks/stores dedicados.
-- **Sin ruido de depuración:** prohibido dejar `console.log`, `debugger` o código comentado en el diff final.
+- **Strict typing:** no `any` or `@ts-ignore` in production code; use `unknown` + type narrowing or validation schemas (e.g. Zod) at external boundaries (API responses, query params, `localStorage`).
+- **Separation of concerns:** keep components focused on presentation and interaction; extract business logic and HTTP calls to dedicated services/hooks/stores.
+- **No debug noise:** do not leave `console.log`, `debugger`, or commented-out code in the final diff.

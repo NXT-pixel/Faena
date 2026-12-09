@@ -1,40 +1,40 @@
-# 📏 Reglas del harness
+# 📏 Harness rules
 
-Las reglas son **instrucciones operativas**, no conocimiento de dominio: eso vive en [`skills/`](../skills/). `PROTOCOL.md` §2 las invoca como fuente de las invariantes; este índice dice cuál aplica y cuándo leerla.
+Rules are **operational instructions**, not domain knowledge—that lives in [`skills/`](../skills/). `PROTOCOL.md` §2 invokes them as the source of invariants; this index says which applies and when to read it.
 
-> **Nota para Claude Code, Codex, Gemini CLI y OpenCode:** estos hosts ignoran el frontmatter `globs:` de Cursor. **No esperes autocarga por glob**: antes de diseñar o editar código, consulta las tablas de abajo y lee explícitamente las reglas que correspondan al stack del repositorio.
+> **Note for Claude Code, Codex, Gemini CLI, and OpenCode:** these hosts ignore Cursor's `globs:` frontmatter. **Do not expect auto-load by glob**: before designing or editing code, consult the tables below and explicitly read the rules that match the repository stack.
 
-## Núcleo (las usa el flujo de un ticket)
+## Core (used by the ticket flow)
 
-| Regla | Qué impone | Cuándo se lee |
+| Rule | What it enforces | When to read |
 | :--- | :--- | :--- |
-| [`process-task-list.md`](process-task-list.md) | RED → GREEN → VERIFY, gates definidos por el repo y prohibiciones (no debilitar tests) | Al ejecutar cada `taskNN-*.md` |
-| [`skills-routing.md`](skills-routing.md) | Abrir el `SKILL.md` del dominio antes de escribir código | Antes de implementar |
-| [`project/`](project/) | Estándares de la empresa. Es la máxima prioridad; `company-standards.md` es el punto de partida | Antes de diseñar el TRD |
-| [`security/`](security/) | OWASP, secretos y checklist previo al commit (`security.md`, `angular-security.md`, `csharp-security.md`) | Antes de commit o de un review |
-| [`code-review/code-review.md`](code-review/code-review.md) | Criterio de revisión de código | En el paso 5 |
+| [`process-task-list.md`](process-task-list.md) | RED → GREEN → VERIFY, repo-defined gates, and prohibitions (do not weaken tests) | When executing each `taskNN-*.md` |
+| [`skills-routing.md`](skills-routing.md) | Open the domain `SKILL.md` before writing code | Before implementing |
+| [`project/`](project/) | Company standards. Highest priority; `company-standards.md` is the starting point | Before designing the TRD |
+| [`security/`](security/) | OWASP, secrets, and pre-commit checklist (`security.md`, `angular-security.md`, `csharp-security.md`) | Before commit or review |
+| [`code-review/code-review.md`](code-review/code-review.md) | Code review criteria | In step 5 |
 
-## Por stack (aplican según el repo del cliente)
+## By stack (apply according to the client repo)
 
-| Regla | Cuándo se lee |
+| Rule | When to read |
 | :--- | :--- |
-| [`web.md`](web.md) | Cualquier código web/frontend (HTML, CSS/SCSS, TS/JS, React, Next.js, Angular, Vue) |
-| [`angular.md`](angular.md) | Repos Angular (combinar con `web.md` y `security/angular-security.md`) |
-| [`dotnet.md`](dotnet.md) | Repos .NET / C# (combinar con `security/csharp-security.md`) |
-| [`abp.md`](abp.md) | Proyectos sobre ABP Framework |
-| [`python-maf-azurefunctions.md`](python-maf-azurefunctions.md) | Python MAF sobre Azure Functions |
-| [`local-dev-docker.md`](local-dev-docker.md) | Levantar contenedores del repo del cliente en `Proyecto/` |
+| [`web.md`](web.md) | Any web/frontend code (HTML, CSS/SCSS, TS/JS, React, Next.js, Angular, Vue) |
+| [`angular.md`](angular.md) | Angular repos (combine with `web.md` and `security/angular-security.md`) |
+| [`dotnet.md`](dotnet.md) | .NET / C# repos (combine with `security/csharp-security.md`) |
+| [`abp.md`](abp.md) | Projects on ABP Framework |
+| [`python-maf-azurefunctions.md`](python-maf-azurefunctions.md) | Python MAF on Azure Functions |
+| [`local-dev-docker.md`](local-dev-docker.md) | Running client repo containers in `Proyecto/` |
 
-## Transversales
+## Cross-cutting
 
-| Regla | Cuándo se lee |
+| Rule | When to read |
 | :--- | :--- |
-| [`no-meta-commentary.md`](no-meta-commentary.md) | Al escribir documentación o comentarios: valor de uso, no historia de creación |
+| [`no-meta-commentary.md`](no-meta-commentary.md) | When writing documentation or comments: usage value, not creation history |
 
-## Cómo se agrega una regla
+## How to add a rule
 
-1. Un `.md` en `rules/` — o en `rules/project/` si es específica de la empresa.
-2. Si aplica solo a ciertas rutas, anota el glob en el front matter (`globs:`). Documenta la intención aunque los hosts sin glob dependan de este índice.
-3. Añádela a la tabla de arriba. Si no está en este índice, nadie la va a leer.
+1. A `.md` in `rules/` — or in `rules/project/` if company-specific.
+2. If it applies only to certain paths, note the glob in front matter (`globs:`). Document the intent even if hosts without glob rely on this index.
+3. Add it to the table above. If it is not in this index, nobody will read it.
 
-> Las reglas de estilo de vida breve, sin referencia desde ningún comando, son deuda: o se indexan aquí o se borran.
+> Short-lived style rules with no reference from any command are debt: either index them here or delete them.

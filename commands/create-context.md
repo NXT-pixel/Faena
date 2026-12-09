@@ -1,32 +1,32 @@
 ---
 name: create-context
-description: Genera o actualiza el contexto de la empresa en tasks/context/ analizando los repositorios clonados en Proyecto/. Nunca sobrescribe team-context.md ni learnings.md.
+description: Generates or updates company context in tasks/context/ by analyzing repositories cloned in Proyecto/. Never overwrites team-context.md or learnings.md.
 agent: agents/design/project-context-analyst.md
 tools: Read, Write, Bash, LS
 ---
 
-# 🧭 Comando: create-context (Bootstrap del contexto)
+# 🧭 Command: create-context (Context bootstrap)
 
-Crea los archivos de contexto que **el resto del harness realmente consume**, resolviendo las rutas según `.active-tenant` (`PROTOCOL.md` §1: raíz para `default`, o `tenants/<tenant>/context/` y `tenants/<tenant>/Proyecto/` cuando hay un tenant activo). No inventa archivos nuevos ni rutas: si algo no se puede detectar, lo deja marcado como pendiente en lugar de rellenarlo con supuestos.
+Creates the context files that **the rest of the harness actually consumes**, resolving paths per `.active-tenant` (`PROTOCOL.md` §1: root for `default`, or `tenants/<tenant>/context/` and `tenants/<tenant>/Proyecto/` when there is an active tenant). Does not invent new files or paths: if something cannot be detected, mark it pending instead of filling with assumptions.
 
-## 1. Archivos que gestiona
+## 1. Files it manages
 
-| Archivo | Quién lo llena | ¿Se sobrescribe? |
+| File | Who fills it | Overwritten? |
 | :--- | :--- | :--- |
-| `tasks/context/team-context.md` | Una persona del equipo | **NUNCA** |
-| `tasks/context/learnings.md` | La memoria de los tickets | **NUNCA** |
-| `tasks/context/tech-context.md` | Este comando (detección) | Sí, con confirmación |
-| `tasks/context/project-structure.md` | Este comando (detección) | Sí, con confirmación |
-| `tasks/context/progress.md` | Este comando (detección) | Sí, con confirmación |
-| `tasks/context/system-patterns.md` | Este comando (detección) | Sí, con confirmación |
+| `tasks/context/team-context.md` | A team member | **NEVER** |
+| `tasks/context/learnings.md` | Ticket memory | **NEVER** |
+| `tasks/context/tech-context.md` | This command (detection) | Yes, with confirmation |
+| `tasks/context/project-structure.md` | This command (detection) | Yes, with confirmation |
+| `tasks/context/progress.md` | This command (detection) | Yes, with confirmation |
+| `tasks/context/system-patterns.md` | This command (detection) | Yes, with confirmation |
 
-`team-context.md` guarda el organigrama y la identidad Git corporativa; `learnings.md` guarda la memoria acumulada. Si cualquiera de los dos existe, **no lo toques** ni siquiera con confirmación: avisa al usuario de que se mantienen intactos.
+`team-context.md` holds the org chart and corporate Git identity; `learnings.md` holds accumulated memory. If either exists, **do not touch it** even with confirmation: tell the user they remain intact.
 
-Las convenciones de código **no** viven aquí. Viven en `rules/project/` y en las skills de cada dominio.
+Code conventions **do not** live here. They live in `rules/project/` and in each domain's skills.
 
 ## 2. Preflight
 
-1. Comprueba que la carpeta de repositorios del tenant activo (`Proyecto/` para `default`, o `tenants/<tenant>/Proyecto/` según `.active-tenant`) tenga repositorios. Lista el **disco**, nunca `git status` (está en `.gitignore`):
+1. Verify that the active tenant's repository folder (`Proyecto/` for `default`, or `tenants/<tenant>/Proyecto/` per `.active-tenant`) has repositories. List **disk**, never `git status` (it is in `.gitignore`):
 
    ```powershell
    $tenant = if (Test-Path .active-tenant) { (Get-Content .active-tenant -Raw).Trim() } else { "default" }
@@ -34,30 +34,30 @@ Las convenciones de código **no** viven aquí. Viven en `rules/project/` y en l
    Get-ChildItem $proyectoDir -Directory | Select-Object -ExpandProperty Name
    ```
 
-   Si no hay ningún repositorio clonado, detente y pide al usuario que clone los repos en `$proyectoDir/`.
+   If no repository is cloned, stop and ask the user to clone repos into `$proyectoDir/`.
 
-2. Si ya existen `tech-context.md`, `project-structure.md`, `progress.md` o `system-patterns.md`, pregunta: *"Encontré N archivos de contexto. ¿Sobrescribo los detectables? (sí/no)"*. Sin un "sí" explícito, actualiza solo los que falten.
+2. If `tech-context.md`, `project-structure.md`, `progress.md`, or `system-patterns.md` already exist, ask: *"I found N context files. Overwrite the detectable ones? (yes/no)"*. Without an explicit "yes", update only missing ones.
 
-3. Obtén el timestamp real (`date -u +"%Y-%m-%dT%H:%M:%SZ"` o `Get-Date -Format o`). Nunca uses placeholders tipo `[DATE]`.
+3. Get a real timestamp (`date -u +"%Y-%m-%dT%H:%M:%SZ"` or `Get-Date -Format o`). Never use placeholders like `[DATE]`.
 
-## 3. Detección por repositorio
+## 3. Per-repository detection
 
-Para cada carpeta en `Proyecto/<repo>/`, recoge evidencia real:
+For each folder in `Proyecto/<repo>/`, collect real evidence:
 
-- **Manifiestos**: `package.json`, `pnpm-lock.yaml`, `yarn.lock`, `package-lock.json`, `*.sln`, `*.csproj`, `Directory.Build.props`, `pyproject.toml`, `requirements.txt`, `go.mod`, `Cargo.toml`, `angular.json`, `Dockerfile`, `docker-compose.yml`.
-- **Stack y versiones**: léelas del manifiesto, no las adivines. Anota también el gestor (npm/pnpm/yarn, dotnet, pip/poetry).
-- **Comandos de test / build / lint**: tómalos de `scripts` en `package.json`, del nombre de los proyectos de test (`*.Tests.csproj`) o de la configuración de pytest. **Si un comando no lo puedes verificar en el repo, no lo escribas.**
+- **Manifests**: `package.json`, `pnpm-lock.yaml`, `yarn.lock`, `package-lock.json`, `*.sln`, `*.csproj`, `Directory.Build.props`, `pyproject.toml`, `requirements.txt`, `go.mod`, `Cargo.toml`, `angular.json`, `Dockerfile`, `docker-compose.yml`.
+- **Stack and versions**: read from manifests, do not guess. Also note the package manager (npm/pnpm/yarn, dotnet, pip/poetry).
+- **Test / build / lint commands**: take them from `scripts` in `package.json`, test project names (`*.Tests.csproj`), or pytest configuration. **If you cannot verify a command in the repo, do not write it.**
 - **Git**: `git -C Proyecto/<repo> remote -v`, `branch --show-current`, `log --oneline -10`.
-- **Estructura**: carpetas de primer y segundo nivel, y dónde vive el código de producción frente a los tests.
+- **Structure**: first- and second-level folders, and where production code lives vs tests.
 
-## 4. Generación de archivos
+## 4. File generation
 
-Frontmatter común para los cuatro archivos detectables:
+Common frontmatter for the four detectable files:
 
 ```yaml
 ---
-created: <timestamp real>
-last_updated: <timestamp real>
+created: <real timestamp>
+last_updated: <real timestamp>
 version: 1.0
 author: Faena create-context
 ---
@@ -65,51 +65,51 @@ author: Faena create-context
 
 ### `tech-context.md`
 
-Una tabla por repositorio: stack principal, versiones, gestor de paquetes y los comandos verificados de test, build y lint. Si no hay repositorios, dilo explícitamente en lugar de dejar el archivo vacío.
+One table per repository: main stack, versions, package manager, and verified test, build, and lint commands. If there are no repositories, state that explicitly instead of leaving the file empty.
 
 ### `project-structure.md`
 
-Por repositorio: carpetas clave, dónde está el código de producción, dónde los tests y qué se genera (no se edita a mano). Incluye la lista de repos clonados.
+Per repository: key folders, where production code is, where tests are, and what is generated (not hand-edited). Include the list of cloned repos.
 
 ### `progress.md`
 
-Estado actual, rama, últimos commits y siguiente paso. Se regenera con frecuencia; que sea corto.
+Current state, branch, latest commits, and next step. Regenerated often; keep it short.
 
 ### `system-patterns.md`
 
-Estilo arquitectónico observado (capas, módulos, monorepo o no), patrones de test y cualquier convención estructural que se pueda **probar leyendo el código**. No inventes patrones.
+Observed architectural style (layers, modules, monorepo or not), test patterns, and any structural convention you can **prove by reading the code**. Do not invent patterns.
 
-## 5. Validación
+## 5. Validation
 
-Para cada archivo generado:
+For each generated file:
 
-- Tiene frontmatter válido y al menos 10 líneas de contenido específico.
-- Todo comando mencionado existe en el repositorio del cliente.
-- No hay rutas absolutas de la máquina del desarrollador (`C:\Users\...`): siempre `Proyecto/<repo>/...`.
-- No se ha tocado `team-context.md` ni `learnings.md`.
+- Valid frontmatter and at least 10 lines of specific content.
+- Every command mentioned exists in the client repository.
+- No absolute paths from the developer's machine (`C:\Users\...`): always `Proyecto/<repo>/...`.
+- `team-context.md` and `learnings.md` were not touched.
 
-Verifica y no dupliques información entre archivos: stack en `tech-context.md`, disposición en `project-structure.md`, patrones en `system-patterns.md`.
+Verify and do not duplicate information across files: stack in `tech-context.md`, layout in `project-structure.md`, patterns in `system-patterns.md`.
 
-## 6. Resumen al usuario
+## 6. Summary to the user
 
 ````markdown
-📋 Contexto generado en tasks/context/
+📋 Context generated in tasks/context/
 
-| Archivo | Estado |
+| File | Status |
 | :--- | :--- |
-| tech-context.md | ✅ creado / ♻️ actualizado / ⏭️ omitido |
+| tech-context.md | ✅ created / ♻️ updated / ⏭️ skipped |
 | project-structure.md | … |
 | progress.md | … |
 | system-patterns.md | … |
-| team-context.md | 🔒 intacto |
-| learnings.md | 🔒 intacto |
+| team-context.md | 🔒 intact |
+| learnings.md | 🔒 intact |
 
 ⏰ <timestamp>
-👉 Siguiente paso: arrastra @commands/1-ticket.md y pega el ticket.
+👉 Next step: drag @commands/1-ticket.md and paste the ticket.
 ````
 
-## 7. Errores frecuentes
+## 7. Common errors
 
-- **No hay repos en `Proyecto/`** → detente y pide clonarlos; no generes contexto de un proyecto vacío.
-- **No hay permisos de escritura** → informa y no dejes archivos a medias.
-- **No puedes detectar el stack** → escribe "pendiente de confirmar" en el archivo y pídelo al usuario. Nunca supongas Angular o .NET por defecto.
+- **No repos in `Proyecto/`** → stop and ask to clone them; do not generate context for an empty project.
+- **No write permissions** → report and do not leave half-written files.
+- **Cannot detect stack** → write "pending confirmation" in the file and ask the user. Never assume Angular or .NET by default.

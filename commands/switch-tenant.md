@@ -1,26 +1,26 @@
 ---
 name: switch-tenant
-description: Consulta o cambia el tenant activo de trabajo en Faena para dirigir el contexto y la ejecución de tickets al cliente seleccionado.
+description: Queries or changes the active Faena tenant to direct context and ticket execution to the selected client.
 agent: agents/design/project-context-analyst.md
 tools: Read, Write, Bash, LS
 ---
 
-# 🔄 Comando: switch-tenant (Cambiar de Tenant Activo)
+# 🔄 Command: switch-tenant (Change Active Tenant)
 
-Usa este comando para alternar entre diferentes empresas o proyectos aislados dentro de Faena.
+Use this command to switch between isolated companies or projects within Faena.
 
 ---
 
-## 🎯 Instrucciones para el Asistente
+## 🎯 Instructions for the Assistant
 
-Cuando el usuario invoque `@commands/switch-tenant.md [nombre-tenant]`:
+When the user invokes `@commands/switch-tenant.md [tenant-name]`:
 
-1. **Si no se proporciona nombre:**
-   - Lista los tenants existentes en `tenants/` y muestra cuál está activo según `.active-tenant`.
-2. **Si se proporciona un nombre:**
-   - Verifica que exista `tenants/<nombre-tenant>/`.
-   - Actualiza el archivo `.active-tenant` en la raíz con el nombre del tenant seleccionado.
-   - Confirma el cambio indicando que el orquestador y el dashboard ahora operan sobre:
-     - `tenants/<nombre-tenant>/context/`
-     - `tenants/<nombre-tenant>/Proyecto/`
-     - `tenants/<nombre-tenant>/tasks/`
+1. **If no name is provided:**
+   - List existing tenants under `tenants/` and show which is active per `.active-tenant`.
+2. **If a name is provided:**
+   - Verify that `tenants/<tenant-name>/` exists.
+   - Update the `.active-tenant` file at the root with the selected tenant name.
+   - Confirm the change by stating that the orchestrator and dashboard now operate on:
+     - `tenants/<tenant-name>/context/`
+     - `tenants/<tenant-name>/Proyecto/`
+     - `tenants/<tenant-name>/tasks/`

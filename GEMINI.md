@@ -1,20 +1,20 @@
-# GEMINI.md — Adaptador para Gemini / Antigravity
+# GEMINI.md — Adapter for Gemini / Antigravity
 
-Fuente única de verdad: [`PROTOCOL.md`](PROTOCOL.md). **Léelo completo antes de actuar.**
+Single source of truth: [`PROTOCOL.md`](PROTOCOL.md). **Read it fully before acting.**
 
-## Notas de este host
+## Host notes
 
-- Gemini CLI y Antigravity cargan `GEMINI.md`; el contenido normativo vive en `PROTOCOL.md`, no aquí.
-- Los comandos llegan por el chat (`@commands/...`, `@tasks/task-.../...`); no hay CLI propia que invocar.
-- Tu ventana de contexto es amplia: puedes leer `PROTOCOL.md` y el `SKILL.md` del dominio en la misma sesión sin problema.
-- Antigravity no usa `.claude/` ni `.codex/`: tras editar archivos del harness corre `.\scripts\validate.cmd`, y antes de `commit`/`push` en `Proyecto/` aplica las mismas guardas de `PROTOCOL.md` §2.5 y `rules/web.md`.
+- Gemini CLI and Antigravity load `GEMINI.md`; normative content lives in `PROTOCOL.md`, not here.
+- Commands arrive via chat (`@commands/...`, `@tasks/task-.../...`); there is no separate CLI to invoke.
+- Your context window is large: you can read `PROTOCOL.md` and the domain `SKILL.md` in the same session without trouble.
+- Antigravity does not use `.cursor/`, `.claude/`, or `.codex/`: after editing harness files run `.\scripts\validate.cmd`, and before `commit`/`push` in `Proyecto/` apply the same guards from `PROTOCOL.md` §2.5 and `rules/web.md`.
 
-## Atajos
+## Shortcuts
 
-| Necesitas | Lee |
+| Need | Read |
 | :--- | :--- |
-| Flujo de 5 pasos | `PROTOCOL.md` §3 |
-| Disciplina TDD | `rules/process-task-list.md` |
-| Reglas por stack (web, Angular, .NET) | `rules/README.md` |
-| Skills por dominio | `rules/skills-routing.md` + `skills/README.md` |
-| Estándares de la empresa | `rules/project/` |
+| 5-step flow | `PROTOCOL.md` §3 |
+| TDD discipline | `rules/process-task-list.md` |
+| Stack rules (web, Angular, .NET) | `rules/README.md` |
+| Domain skills | `rules/skills-routing.md` + `skills/README.md` |
+| Company standards | `rules/project/` |

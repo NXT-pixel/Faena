@@ -1,7 +1,11 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-    PostToolUse hook compartido (Claude Code: Edit|Write|MultiEdit, Codex CLI: apply_patch):
+    Post-edit hook compartido:
+      - Claude Code: PostToolUse (Edit|Write|MultiEdit)
+      - Codex CLI: PostToolUse (apply_patch)
+      - Cursor: afterFileEdit (file_path top-level)
+
       - Si se edita el harness Faena, regenera skills/README.md (si toca SKILL.md) y corre validate-faena.ps1.
       - Si se edita codigo web/frontend en Proyecto/, ejecuta chequeos estaticos rapidos de higiene y seguridad.
 #>
@@ -23,6 +27,10 @@ function Resolve-TargetFiles {
     param($Payload, [string]$RepoRoot)
 
     $paths = New-Object System.Collections.Generic.List[string]
+
+    # Cursor afterFileEdit: file_path at top level
+    if ($Payload.file_path) { $paths.Add([string]$Payload.file_path) }
+    if ($Payload.path -and -not $Payload.tool_input) { $paths.Add([string]$Payload.path) }
 
     if ($Payload.tool_input) {
         $ti = $Payload.tool_input
@@ -81,6 +89,7 @@ foreach ($filePath in $targetFiles) {
     # 1. Cambios dentro del harness Faena
     $isSkillFile = $rel -match '^skills/(?:project/)?[^/]+/SKILL\.md$'
     $isHarnessDoc = $rel -match '^(rules|skills|commands|agents)/' -or
+                    $rel -match '^\.(claude|codex|cursor)/' -or
                     $rel -in @('PROTOCOL.md', 'AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'OPENCODE.md', '.cursorrules')
 
     if ($isHarnessDoc) {

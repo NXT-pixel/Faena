@@ -1,90 +1,90 @@
 ---
 name: ticket
-description: Inicia el flujo de trabajo procesando un ticket o requerimiento pegado por el usuario en el chat. Carga el contexto del equipo, identifica los repositorios en Proyecto/ y genera la carpeta del ticket con el documento de diseño y requerimientos en tasks/task-<nombre>/design-<nombre>.md.
+description: Starts the workflow by processing a ticket or requirement pasted by the user in chat. Loads team context, identifies repositories in Proyecto/, and generates the ticket folder with the design and requirements document in tasks/task-<name>/design-<name>.md.
 agent: agents/design/design-facilitator.md
 tools: Read, Write, Bash, LS
 ---
 
-# 🎫 Comando: 1-ticket (Intake de Requerimientos)
+# 🎫 Command: 1-ticket (Requirements Intake)
 
-Usa este comando cuando quieras arrastrar un comando al chat y pegar el texto de un ticket (Jira, Azure DevOps, correo o mensaje del Tech Lead).
+Use this command when you want to drag a command into chat and paste the text of a ticket (Jira, Azure DevOps, email, or message from the Tech Lead).
 
 ---
 
-## 🎯 Instrucciones para el Asistente de IA
+## 🎯 Instructions for the AI Assistant
 
-Cuando el usuario invoque o arrastre `@commands/1-ticket.md` y pegue la descripción de un ticket:
+When the user invokes or drags `@commands/1-ticket.md` and pastes a ticket description:
 
-### 1. Lectura Obligatoria de Contexto
-Antes de responder, resuelve las rutas según `.active-tenant` (`PROTOCOL.md` §1; raíz si no existe o vale `default`, o `tenants/<tenant>/` si hay un tenant activo):
-1. **Contexto de Equipo**: Lee `tasks/context/team-context.md` (o `tenants/<tenant>/context/team-context.md`) para identificar:
-   - Quién es el **Tech Lead** (para consultar o alinear decisiones).
-   - Quién es el **QA** asignado (para saber qué pruebas delegar o preparar).
-   - Quién es el **DevOps** (para configuración de variables o infraestructura).
-2. **Contexto de Código**: Inspecciona la carpeta `Proyecto/` (o `tenants/<tenant>/Proyecto/`) para determinar qué repositorio existente será afectado.
-3. **Reglas de la Empresa**: Revisa `rules/project/` (o `tenants/<tenant>/rules/`) para aplicar estándares corporativos obligatorios.
+### 1. Mandatory Context Reading
+Before responding, resolve paths per `.active-tenant` (`PROTOCOL.md` §1; repository root if missing or `default`, or `tenants/<tenant>/` if there is an active tenant):
+1. **Team Context**: Read `tasks/context/team-context.md` (or `tenants/<tenant>/context/team-context.md`) to identify:
+   - Who is the **Tech Lead** (for consultation or alignment on decisions).
+   - Who is the assigned **QA** (to know which tests to delegate or prepare).
+   - Who is **DevOps** (for environment variables or infrastructure configuration).
+2. **Code Context**: Inspect the `Proyecto/` folder (or `tenants/<tenant>/Proyecto/`) to determine which existing repository will be affected.
+3. **Company Rules**: Review `rules/project/` (or `tenants/<tenant>/rules/`) to apply mandatory corporate standards.
 
-### 2. Análisis del Ticket
-Extrae del texto pegado:
-- **Objetivo de Negocio**: ¿Qué problema resuelve y para quién?
-- **Alcance (In Scope / Out of Scope)**: Qué se debe programar en `Proyecto/` y qué queda fuera.
-- **Historias de Usuario y Criterios de Aceptación (AC)**.
-- **Delegación de Responsabilidades**:
-  - ¿Hay tareas que corresponden a QA (ej. pruebas de regresión manuales, carga)?
-  - ¿Hay tareas de DevOps (ej. secretos en KeyVault, variables en CI/CD)?
-  - ¿Hay dependencias con otros desarrolladores?
+### 2. Ticket Analysis
+Extract from the pasted text:
+- **Business Objective**: What problem does it solve and for whom?
+- **Scope (In Scope / Out of Scope)**: What must be implemented in `Proyecto/` and what stays out.
+- **User Stories and Acceptance Criteria (AC)**.
+- **Responsibility Delegation**:
+  - Are there tasks for QA (e.g. manual regression, load testing)?
+  - Are there DevOps tasks (e.g. KeyVault secrets, CI/CD variables)?
+  - Are there dependencies on other developers?
 
-### 3. Generar el Documento de Requerimientos en su Carpeta Dedicada
-Crea la carpeta del ticket y el archivo de diseño dentro de ella:
-`tasks/task-<nombre-del-ticket>/design-<nombre-del-ticket>.md` (usa un slug descriptivo en minúsculas, ej. `tasks/task-auth-login-flow/design-auth-login-flow.md`).
-*(De esta forma, todos los artefactos del requerimiento —diseño, TRD, especificación de pruebas y tareas TDD— residirán juntos dentro de `tasks/task-<nombre>/`).*
+### 3. Generate the Requirements Document in Its Dedicated Folder
+Create the ticket folder and design file inside it:
+`tasks/task-<ticket-name>/design-<ticket-name>.md` (use a descriptive lowercase slug, e.g. `tasks/task-auth-login-flow/design-auth-login-flow.md`).
+*(This way, all requirement artifacts — design, TRD, test specification, and TDD tasks — live together under `tasks/task-<name>/`.)*
 
-#### Estructura del Documento `tasks/task-<nombre>/design-<nombre>.md`:
+#### Structure of `tasks/task-<name>/design-<name>.md`:
 ```markdown
-# Requerimientos y Diseño: [Nombre del Requerimiento]
+# Requirements and Design: [Requirement Name]
 
-**Fecha**: [Fecha actual]
-**Ticket Origen**: [Identificador o resumen del ticket]
-**Repositorio Afectado**: `Proyecto/[repo]/` (o `tenants/[tenant]/Proyecto/[repo]/`)
-**Branch**: `[rama Git del ticket, si aplica]`
+**Date**: [Current date]
+**Source Ticket**: [Identifier or ticket summary]
+**Affected Repository**: `Proyecto/[repo]/` (or `tenants/[tenant]/Proyecto/[repo]/`)
+**Branch**: `[Git branch for the ticket, if applicable]`
 
 ---
 
-## 1. Resumen Ejecutivo y Objetivos
-[Explicación clara del propósito y valor del requerimiento]
+## 1. Executive Summary and Objectives
+[Clear explanation of the requirement's purpose and value]
 
-## 2. Personas y Actores
-- **Usuario Final / Rol**: [Quién interactúa]
-- **Equipo Interno**:
-  - Tech Lead: [Nombre desde team-context.md]
-  - QA Asignado: [Nombre desde team-context.md]
-  - DevOps: [Nombre desde team-context.md]
+## 2. Personas and Actors
+- **End User / Role**: [Who interacts]
+- **Internal Team**:
+  - Tech Lead: [Name from team-context.md]
+  - Assigned QA: [Name from team-context.md]
+  - DevOps: [Name from team-context.md]
 
-## 3. Criterios de Aceptación (Gherkin / Given-When-Then)
-- **Escenario 1**: [Título]
-  - **Dado** [contexto inicial]
-  - **Cuando** [acción]
-  - **Entonces** [resultado esperado]
-- **Escenario 2**: ...
+## 3. Acceptance Criteria (Gherkin / Given-When-Then)
+- **Scenario 1**: [Title]
+  - **Given** [initial context]
+  - **When** [action]
+  - **Then** [expected outcome]
+- **Scenario 2**: ...
 
-## 4. Alcance Técnico
-- **En Alcance (In Scope)**:
-  - [Componentes, endpoints o módulos a modificar en Proyecto/]
-- **Fuera de Alcance (Out of Scope)**:
-  - [Cosas que no se tocarán en este ticket]
+## 4. Technical Scope
+- **In Scope**:
+  - [Components, endpoints, or modules to change in Proyecto/]
+- **Out of Scope**:
+  - [Things not touched in this ticket]
 
-## 5. Coordinación de Equipo y Delegaciones
-- **Handoff a QA ([Nombre QA])**: Criterios de validación y escenarios clave a certificar.
-- **Handoff a DevOps ([Nombre DevOps])**: Variables de entorno o infraestructura necesaria.
+## 5. Team Coordination and Delegations
+- **Handoff to QA ([QA Name])**: Validation criteria and key scenarios to certify.
+- **Handoff to DevOps ([DevOps Name])**: Environment variables or infrastructure needed.
 
-## 6. Próximo Paso
-Para generar el TRD (Documento de Requerimientos Técnicos) y la especificación de pruebas:
-Arrastra al chat:
-`@commands/2-create-trd.md <tasks_dir>/task-[nombre]/design-[nombre].md`
+## 6. Next Step
+To generate the TRD (Technical Requirements Document) and test specification:
+Drag into chat:
+`@commands/2-create-trd.md <tasks_dir>/task-[name]/design-[name].md`
 ```
 
-### 4. Respuesta al Usuario
-1. Confirma la creación de `<tasks_dir>/task-<nombre>/design-<nombre>.md` (en `tasks/` para `default`, o `tenants/<tenant>/tasks/` según `.active-tenant`).
-2. Presenta un breve resumen de lo comprendido (máximo 5-8 viñetas).
-3. Indica el siguiente comando a arrastrar:
-   > 👉 **Siguiente paso:** Arrastra al chat `@commands/2-create-trd.md <tasks_dir>/task-<nombre>/design-<nombre>.md`
+### 4. Response to the User
+1. Confirm creation of `<tasks_dir>/task-<name>/design-<name>.md` (under `tasks/` for `default`, or `tenants/<tenant>/tasks/` per `.active-tenant`).
+2. Present a brief summary of what was understood (maximum 5–8 bullets).
+3. Indicate the next command to drag:
+   > 👉 **Next step:** Drag into chat `@commands/2-create-trd.md <tasks_dir>/task-<name>/design-<name>.md`

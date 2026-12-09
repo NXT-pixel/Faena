@@ -1,38 +1,38 @@
 ---
 name: import-tenants
-description: Restaura la configuración, contexto corporativo, reglas y preferencias de tenants desde tenants.local.json tras clonar Faena en una nueva máquina.
+description: Restores tenant configuration, corporate context, rules, and preferences from tenants.local.json after cloning Faena on a new machine.
 agent: agents/design/project-context-analyst.md
 tools: Read, Write, Bash, LS
 ---
 
-# 📥 Comando: import-tenants (Restaurar Configuración de Tenants)
+# 📥 Command: import-tenants (Restore Tenant Configuration)
 
-Restaura todos tus tenants, contextos, estándares corporativos y espacios de trabajo a partir de un archivo `tenants.local.json` previamente exportado.
+Restores all your tenants, contexts, corporate standards, and workspaces from a previously exported `tenants.local.json` file.
 
-Permite clonar Faena en una máquina nueva y reanudar el trabajo de inmediato sin reconfigurar nada y sin subir información confidencial al repositorio Git.
+Lets you clone Faena on a new machine and resume work immediately without reconfiguring anything and without uploading confidential information to the Git repository.
 
 ---
 
-## 🎯 Instrucciones para el Asistente
+## 🎯 Instructions for the Assistant
 
-Cuando el usuario invoque `@commands/import-tenants.md`:
+When the user invokes `@commands/import-tenants.md`:
 
-1. **Ejecución del Script:**
-   - En Windows (PowerShell / CMD):
+1. **Run the script:**
+   - On Windows (PowerShell / CMD):
      ```powershell
      powershell -NoProfile -ExecutionPolicy Bypass -File scripts/import-tenants.ps1
      ```
-     o con doble clic en `scripts/import-tenants.cmd`.
-   - En Linux / macOS:
+     or double-click `scripts/import-tenants.cmd`.
+   - On Linux / macOS:
      ```bash
      ./scripts/import-tenants.sh
      ```
-   - O desde el Companion Dashboard: Clic en **📥 Importar** (puedes arrastrar el archivo o restaurar desde la raíz).
+   - Or from the Companion Dashboard: click **📥 Import** (you can drag the file or restore from the root).
 
-2. **Parámetro Opcional (-CloneRepos):**
-   - Si se añade `-CloneRepos`, el script intentará clonar automáticamente aquellos repositorios que cuenten con `remote_url`.
+2. **Optional parameter (-CloneRepos):**
+   - If `-CloneRepos` is added, the script will try to automatically clone repositories that have `remote_url`.
 
-3. **Resultado:**
-   - Restaura carpetas `tenants/<slug>/context/` (incluidos `adrs/` y `artifacts/`), `rules/`, `tasks/`, `Proyecto/`.
-   - Activa el último tenant seleccionado en `.active-tenant`.
-   - Informa al usuario que todos los tenants están listos.
+3. **Result:**
+   - Restores `tenants/<slug>/context/` (including `adrs/` and `artifacts/`), `rules/`, `tasks/`, `Proyecto/`.
+   - Activates the last selected tenant in `.active-tenant`.
+   - Tell the user that all tenants are ready.

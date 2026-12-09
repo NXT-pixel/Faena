@@ -1,20 +1,20 @@
-# CLAUDE.md — Adaptador para Claude Code
+# CLAUDE.md — Adapter for Claude Code
 
-Fuente única de verdad: [`PROTOCOL.md`](PROTOCOL.md). **Léelo completo antes de actuar**; este archivo no repite sus reglas.
+Single source of truth: [`PROTOCOL.md`](PROTOCOL.md). **Read it fully before acting**; this file does not repeat its rules.
 
-## Notas de este host
+## Host notes
 
-- Claude Code carga `CLAUDE.md` automáticamente en cada sesión.
-- `CLAUDE.md` **no** se hereda a los subagentes: al delegar, pásales la ruta o el contenido de `PROTOCOL.md`.
-- Plan mode y `TodoWrite` son bienvenidos para organizar el trabajo, pero el plan debe respetar las invariantes de `PROTOCOL.md` §2.
-- Si el proyecto define `AGENTS.md`, ambos apuntan al mismo protocolo: no hay dos versiones que reconciliar.
+- Claude Code loads `CLAUDE.md` automatically every session.
+- `CLAUDE.md` is **not** inherited by subagents: when delegating, pass them the path or contents of `PROTOCOL.md`.
+- Plan mode and `TodoWrite` are welcome for organizing work, but the plan must respect `PROTOCOL.md` §2 invariants.
+- If the project defines `AGENTS.md`, both point at the same protocol: there are not two versions to reconcile.
 
-## Atajos
+## Shortcuts
 
-| Necesitas | Lee |
+| Need | Read |
 | :--- | :--- |
-| Flujo de 5 pasos | `PROTOCOL.md` §3 |
-| Disciplina TDD | `rules/process-task-list.md` |
-| Reglas por stack (web, Angular, .NET) | `rules/README.md` |
-| Skills por dominio | `rules/skills-routing.md` + `skills/README.md` |
-| Estándares de la empresa | `rules/project/` |
+| 5-step flow | `PROTOCOL.md` §3 |
+| TDD discipline | `rules/process-task-list.md` |
+| Stack rules (web, Angular, .NET) | `rules/README.md` |
+| Domain skills | `rules/skills-routing.md` + `skills/README.md` |
+| Company standards | `rules/project/` |

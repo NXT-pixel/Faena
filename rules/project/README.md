@@ -1,12 +1,12 @@
-# 📏 Reglas Específicas de la Empresa / Proyecto (`rules/project/`)
+# 📏 Company / Project-Specific Rules (`rules/project/`)
 
-Las reglas colocadas en esta carpeta tienen **máxima prioridad** en Faena. 
+Rules placed in this folder have **highest priority** in Faena.
 
-Utiliza este espacio para documentar y hacer cumplir los estándares particulares de la empresa o cliente:
+Use this space to document and enforce company- or client-specific standards:
 
-- **Convenciones de código**: Estilos de nombrado, linting estricto, formato de comentarios.
-- **Arquitectura exigida**: Clean Architecture, Vertical Slice, CQRS, convenciones de DTOs / Entities.
-- **Seguridad y secretos**: Reglas sobre autenticación, tokens JWT, headers de tenant, CORS.
-- **Testing**: Cobertura mínima exigida por la empresa (ej. 80%), frameworks de test obligatorios (`jest`, `pytest`, `xunit`).
+- **Code conventions**: Naming styles, strict linting, comment format.
+- **Required architecture**: Clean Architecture, Vertical Slice, CQRS, DTO / Entity conventions.
+- **Security and secrets**: Rules on authentication, JWT tokens, tenant headers, CORS.
+- **Testing**: Minimum coverage required by the company (e.g. 80%), mandatory test frameworks (`jest`, `pytest`, `xunit`).
 
-Los agentes de Faena **no cargan esta carpeta automáticamente**. Las reglas de aquí se aplican porque `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `OPENCODE.md` y `.cursorrules` ordenan leer `rules/project/` antes de analizar o modificar código en `Proyecto/`. Escribe las reglas en `.md` y el agente las lee con su herramienta de lectura de archivos.
+Faena agents **do not load this folder automatically**. Rules here apply because `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `OPENCODE.md`, and `.cursorrules` instruct reading `rules/project/` before analyzing or modifying code in `Proyecto/`. Write rules in `.md` and the agent reads them with its file read tool.

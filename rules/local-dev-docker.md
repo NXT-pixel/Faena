@@ -1,11 +1,11 @@
 ---
-description: Directrices para entorno de desarrollo local con Docker en los repositorios de Proyecto/
+description: Guidelines for local development environment with Docker in Proyecto/ repositories
 alwaysApply: false
 ---
 
-# Entorno Local con Docker (Proyecto/)
+# Local Environment with Docker (Proyecto/)
 
-- **Aislamiento**: Cualquier contenedor o `docker-compose.yml` debe ejecutarse dentro de la subcarpeta del repositorio correspondiente en `Proyecto/<nombre-del-repo>/`.
-- **Detección**: Antes de levantar servicios, consulta el `README.md` o la documentación de despliegue específica del repositorio en `Proyecto/`.
-- **Variables de Entorno**: Verifica si el repositorio requiere un archivo `.env` a partir de un `.env.example`.
-- **Detener servicios**: Asegúrate de detener los contenedores una vez terminadas las pruebas para no consumir recursos del sistema.
+- **Isolation**: Any container or `docker-compose.yml` must run inside the corresponding repository subfolder in `Proyecto/<repo-name>/`.
+- **Discovery**: Before starting services, consult the repository's `README.md` or deployment documentation in `Proyecto/`.
+- **Environment Variables**: Check whether the repository requires a `.env` file based on a `.env.example`.
+- **Stopping services**: Stop containers after testing is complete so system resources are not consumed.
